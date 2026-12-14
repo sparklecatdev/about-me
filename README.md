@@ -4,7 +4,7 @@ Static personal website for sparklecat.dev. The site is built as plain HTML, CSS
 
 ## Structure
 
-- `index.html` - main site page with home, FAQ, and character sections.
+- `index.html` - projects-focused home page.
 - `donate/index.html` - donation page.
 - `assets/images/` - site artwork and image assets.
 - `robots.txt` - crawler rules.
