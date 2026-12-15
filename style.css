@@ -80,6 +80,33 @@ header .sound-button:hover b { color: var(--ink) }
 .space { width: 50%; position: absolute; right: -1.7%; aspect-ratio: 1; transition: translate .8s ease-out; animation: arrive 1s var(--ease) }
 .sky { width: 100%; overflow: visible }
 .cat { width: 78%; position: absolute; top: 10%; left: 11%; height: auto; animation: drift 5s ease-in-out infinite }
+.cover { --sun: #ffda46; --sticker: #bd9cfc; position: relative; background: var(--paper); transition: background-color .35s }
+.cover[data-mix="1"] { background: #c7adff; --sun: #ff5821; --sticker: #e2ff58; --orange: #3b29d5 }
+.cover[data-mix="2"] { background: #a2d9ff; --sun: #2861ed; --sticker: #ff6126; --orange: #e6360a }
+.cover[data-mix="1"] .track svg { color: var(--sticker) }
+.cover[data-mix="1"] :is(#start, .sound-button):hover { background: var(--sticker); border-color: var(--sticker) }
+.sky { position: relative }
+.sun { position: absolute; inset: 13%; border-radius: 50%; background: var(--sun); animation: pop .85s var(--ease) both }
+.sun::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(var(--ink) 20%, transparent 24%) 0 0 / 1.6% 1.6%;
+  mask-image: linear-gradient(35deg, black 0%, transparent 58%); animation: halftone 6s linear infinite;
+}
+@keyframes halftone { to { background-position: 1.626% 0 } }
+[data-mix="1"] .sun { border-radius: 0; animation: spin 32s linear infinite; inset: 9%;
+  clip-path: polygon(50% 0,57% 16%,69% 4%,69% 21%,85% 15%,79% 31%,96% 31%,84% 43%,100% 50%,84% 57%,96% 69%,79% 69%,85% 85%,69% 79%,69% 96%,57% 84%,50% 100%,43% 84%,31% 96%,31% 79%,15% 85%,21% 69%,4% 69%,16% 57%,0 50%,16% 43%,4% 31%,21% 31%,15% 15%,31% 21%,31% 4%,43% 16%) }
+[data-mix="2"] .sun::after { background: repeating-conic-gradient(var(--paper) 0 25%,transparent 0 50%) 0 0 / 20% 20%; mask: none; rotate: -18deg; animation: checks 4s linear infinite }
+@keyframes checks { to { background-position: 100% 0 } }
+#remix {
+  position: absolute; right: 5%; bottom: 10%; width: 19%; min-width: 48px; aspect-ratio: 1;
+  background: var(--sticker); border-radius: 50%; border: clamp(2px,.2vw,4px) solid;
+  box-shadow: .2vw .35vw 0; transition: transform .35s var(--ease); animation: pop .64s .77s var(--ease) both;
+}
+#remix svg { width: 100% }
+#remix text { font: 900 13px Helvetica, sans-serif; transform-origin: center; animation: spin 14s linear infinite }
+#remix:hover { scale: 1.1; rotate: -12deg }
+#remix:active { scale: .91 }
+.spark { position: absolute; z-index: 3; pointer-events: none; aspect-ratio: 1 }
 .orange { fill: var(--orange) }
 .twinkle { animation: sparkle 3s ease-in-out infinite; transform-origin: 0 0 }
 g:nth-child(even) > .twinkle { animation-delay: -1.7s }
@@ -124,37 +151,12 @@ h3 svg { width: 1em; flex: none; transition: translate .4s var(--ease) }
 footer { justify-content: space-between; padding-block: 2.2em; letter-spacing: -.025em }
 footer svg { transform: rotate(-90deg) }
 
-/* Motion prints. All sizes are relative to the print width. */
-.poster { container-type: inline-size; aspect-ratio: 1.68; display: grid; place-items: center; position: relative; overflow: hidden; background: var(--orange); color: var(--ink) }
-.poster i { display: grid; place-items: center; position: absolute; font-style: normal }
-.poster i, .poster b { transition: scale .5s var(--ease) }
-a:hover .poster i { scale: 1.08 }
-.terminal i { width: 46%; aspect-ratio: 1.45; border: 1cqw solid; background: var(--paper); border-radius: 2cqw; transform: rotate(-10deg); animation: stack 4s ease-in-out infinite; display: flex; justify-content: center; font: bold 20cqw/1 var(--mono) }
-.terminal i:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink) }
-.terminal b+b { color: var(--orange); animation: blink 1s steps(2,jump-none) infinite }
-@keyframes blink { 50% { opacity: 0 } }
-@keyframes stack {
-  0%, 100% { translate: calc((var(--i) - 2) * 3cqw) calc((2 - var(--i)) * 2cqw) }
-  47%, 54% { translate: calc((var(--i) - 2) * .6cqw) calc((2 - var(--i)) * .5cqw) }
+.poster { display: block; width: 100%; aspect-ratio: 1.68; background: var(--ink) }
+.projects .seen .poster { animation: peel .84s var(--ease) both }
+@keyframes peel {
+  from { clip-path: polygon(0 90%,100% 110%,100% 100%,0% 100%); transform: scale(.93) }
+  to { clip-path: polygon(0 0,100% 0,100% 100%,0% 100%) }
 }
-.type, .paper { background: #e6deca }
-.type i { width: 76%; height: 48%; border-radius: 100%; border: .38cqw solid; animation: spin 15s infinite linear }
-.type i+i { animation-direction: reverse }
-.type strong { font: italic bold 44cqw/.8 Georgia, serif; color: var(--orange); z-index: 1; text-shadow: .8cqw .8cqw var(--ink); transform: translate(-6%,-8%) }
-.sound.poster, .signal { background: var(--ink) }
-.poster.sound { display: flex; justify-content: center; gap: .68cqw; padding: 0; border: none; border-radius: 0 }
-.poster.sound i { position: static; height: 78%; width: 1.3cqw }
-.poster.sound b { background: var(--orange); width: 100%; height: var(--h); animation: wave 1.6s ease-in-out calc(var(--i)*-.085s) infinite }
-.poster.sound i:nth-child(4n) b { background: var(--paper) }
-@keyframes wave { 50% { transform: scaleY(.16) } }
-.paper i { width: 30%; aspect-ratio: .75; background: var(--paper); border: .8cqw solid; box-shadow: .8cqw .8cqw; transform-origin: center 85%; animation: fan 4s var(--ease) infinite }
-.paper i:last-child { background: var(--orange) }
-.paper b { width: 74%; height: 64%; background: repeating-linear-gradient(currentColor 0 1.2cqw, transparent 1.2cqw 4cqw) }
-@keyframes fan { 0%, 100% { rotate: calc((var(--i) - 1.5)*19deg) } 50% { rotate: calc((var(--i) - 1.5)*-6deg) } }
-.keys i { width: 22%; aspect-ratio: 1; font: 700 9cqw/1 var(--mono); background: var(--paper); border: .9cqw solid; border-radius: 3cqw; rotate: -10deg; translate: calc((var(--i) - 1)*24cqw) calc((1 - var(--i))*4.3cqw); animation: press 2s calc(var(--i)*.25s) infinite }
-@keyframes press { 0%, 32%, 100% { transform: translateY(-2cqw); box-shadow: 0 5cqw } 15% { transform: translateY(2cqw); box-shadow: 0 1cqw } }
-.signal i { width: calc(10% + var(--i)*9%); aspect-ratio: 1; border: .3cqw solid var(--paper); border-radius: 100%; animation: spin calc(2s + var(--i)*1s) linear infinite }
-.signal b { position: absolute; left: 0; translate: -50%; background: var(--orange); width: 4cqw; height: 4cqw; border-radius: 50% }
 
 @media (max-width: 950px) {
   header.wrap { grid-template-columns: 1fr auto auto; gap: 4vw }
@@ -200,7 +202,7 @@ a:hover .poster i { scale: 1.08 }
   :root { --band: 50px }
 }
 .cover:not(.visible) *, .projects a:not(.visible) *, body:has(dialog[open]) > :not(dialog) * { animation-play-state: paused }
-body.still *, body.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto }
+body.still *, body.still *::before, body.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto }
 body.still .space { translate: none !important }
 html:has(.still) { scroll-behavior: auto }
 
@@ -210,25 +212,38 @@ dialog {
   padding: 0; border: 0; max-width: none; max-height: none; width: 100%; height: 100%;
   background: var(--ink); color: var(--paper); overflow: hidden;
 }
-dialog[open] { display: grid; grid-template-rows: auto 1fr auto }
-.player-top, .controls { display: flex; gap: 2vw; padding: 1.4vh 3vw; align-items: center }
+dialog[open] { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr auto }
+.player-top, .controls { display: flex; gap: 1.6vw; padding: 1.4vh 3vw; align-items: center }
 .player-top { grid-row: 1; justify-content: space-between; font-weight: bold; letter-spacing: -.04em; font-size: 20px }
 .player-top button, #toggle { display: grid; place-items: center; min-width: 40px; min-height: 40px }
 dialog button:hover { color: var(--orange) }
 #toggle[aria-label=Pause] use, #toggle:not([aria-label=Pause]) path { display: none }
 .controls { font: 14px var(--mono) }
-.controls input { flex: 1; min-width: 0; height: 32px; cursor: pointer; accent-color: var(--orange) }
+.chapter { min-width: 0; font: 600 clamp(12px,1.1vw,18px) var(--mono); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.controls button:not(.sound-button) { min-width: 28px; height: 40px }
+.scrub { position: relative; flex: 1; height: 36px }
+.scrub::before {
+  content: ""; position: absolute; inset: 15px 0; border-radius: 6px;
+  background: linear-gradient(to right, var(--orange) var(--at), #585551 var(--at));
+  mask: linear-gradient(to right, #000 calc(100% - 3px), transparent 0) 0 / calc(100% / var(--count)) 100%;
+}
+@media (min-width: 740px), (orientation: portrait) {
+  .scrub.waveform::before { inset: 2px 0; mask: var(--wave) 0 0 / 100% 100%; background: linear-gradient(to right, var(--orange) var(--at), #89857e var(--at)) }
+}
+.controls input { appearance: none; background: none; position: absolute; inset: 0; margin: 0; width: 100%; cursor: pointer }
+.controls input::-webkit-slider-thumb { appearance: none; background: var(--paper); width: 12px; height: 12px; border-radius: 50% }
+.controls input::-moz-range-thumb { background: var(--paper); width: 12px; height: 12px; border-radius: 50%; border: 0 }
 .controls .runtime { font: inherit }
+.controls .sound-button[aria-pressed=false] { color: var(--ink); background: #ffe258 }
 .controls .sound-button { font: 15px Helvetica, sans-serif }
 #screen { position: relative; overflow: hidden; container-type: size }
 .scene {
   position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
   background: var(--paper); color: var(--ink);
-  animation: cut .32s 3.68s ease-in forwards;
 }
 @keyframes shutter { from { clip-path: polygon(0 0,15% 0,0 100%,0 100%) } to { clip-path: polygon(0 0,115% 0,100% 100%,0 100%) } }
-@keyframes cut { from { clip-path: inset(0) } to { clip-path: inset(50% 0) } }
-.opening { background: var(--orange); animation: shutter .48s var(--ease) both, cut .32s 3.68s ease-in forwards }
+
+.opening { background: var(--orange); animation: shutter .48s var(--ease) both }
 .echo { position: absolute; rotate: -9deg; animation: zoom 2.2s ease-in both }
 .echo b { display: block; text-transform: uppercase; font: 400 26cqw/1 Anton, sans-serif; animation: sweep 2.2s linear both }
 .echo b:nth-child(odd) { color: transparent; -webkit-text-stroke: .18cqw var(--ink); animation-direction: reverse }
@@ -236,40 +251,68 @@ dialog button:hover { color: var(--orange) }
 @keyframes zoom { 78% { transform: scale(1); opacity: 1 } 100% { transform: scale(3); opacity: 0 } }
 .opening img { position: absolute; width: 40cqmin; animation: badge 1.75s .47s var(--ease) both; background: var(--paper); border-radius: 50%; padding: 5cqmin; aspect-ratio: 1 }
 @keyframes badge { 0% { transform: rotate(-90deg) scale(0) } 40%,75% { transform: rotate(10deg) scale(1); opacity: 1 } 100% { transform: rotate(90deg) scale(10); opacity: 0 } }
-.opening h2 { text-align: center; white-space: pre-line; font-size: min(21cqw,36cqh); letter-spacing: 0; animation: lift-in .64s 1.98s var(--ease) both }
+.opening h2 { text-align: center; font-size: min(21cqw,36cqh); letter-spacing: 0; line-height: 1; z-index: 1 }
+.opening h2 span { display: block; animation: rush .7s 1.9s var(--ease) both; text-shadow: .035em .035em var(--paper) }
+.opening h2 span+span { animation-name: rush-back; animation-delay: 2.13s }
+@keyframes rush { from { transform: translateX(-115%) skewX(-30deg) } }
+@keyframes rush-back { from { transform: translateX(115%) skewX(30deg) } }
 @keyframes lift-in { from { translate: 0 42cqh; rotate: 9deg; opacity: 0 } }
-.feature { grid-template-columns: 1fr 1fr }
+.wipe { pointer-events: none; position: absolute; inset: -1px; display: flex; z-index: 5 }
+.wipe i { flex: 1; margin-left: -1px; background: var(--ink); animation: slice .29s calc(3.51s + .031s * var(--i)) cubic-bezier(.68,.03,.68,.7) both }
+.wipe i:nth-child(2n) { background: var(--orange) }
+.wipe i:nth-child(3n) { background: #ffe258 }
+@keyframes slice { from { transform: translateY(102%) } }
+.flipped .wipe { flex-direction: column }
+.flipped .wipe i { animation-name: swipe; margin: -1px 0 0 }
+@keyframes swipe { from { transform: translateX(-102%) } }
+.feature { grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: 100%; --accent: var(--orange); --x: -50%; --y: 0% }
+.feature.flipped { --x: 50% }
 .feature.flipped .caption { order: 1 }
-.tone-0 { background: var(--orange) }
-.tone-1 { background: var(--ink); color: var(--paper) }
-.caption { width: 88%; overflow-wrap: anywhere }
-.credit { font: 600 min(1.5cqw,4cqh) var(--mono); text-transform: uppercase; animation: arrive .5s .12s var(--ease) both }
-.caption h2 { font-size: min(8.7cqw,17cqh); line-height: 1; margin: .2em 0; }
-.caption h2 span { display: inline-block; max-width: 100%; animation: lift-in .63s calc(.09s + var(--i)*.11s) var(--ease) both }
-.feature::after {
-  content: attr(data-number); pointer-events: none; position: absolute;
-  text-align: center; width: 100%; background: var(--paper); color: var(--ink);
-  display: grid; place-items: center; height: 120%;
-  font: 400 62cqmin/1 Anton, sans-serif; animation: count-out .6s cubic-bezier(.65,0,.2,1) both;
+.tone-0 { background: var(--orange); --accent: var(--paper) }
+.tone-1 { background: var(--ink); color: var(--paper); --accent: #ffe258 }
+.tone-3 { background: #b99bfc; --accent: #283ec8 }
+.caption { width: 87%; overflow-wrap: anywhere }
+.credit { font: 600 min(1.5cqw,4cqh) var(--mono); text-transform: uppercase; animation: arrive .5s .45s var(--ease) both }
+.credit::before { content: ""; display: inline-block; width: .85em; height: .85em; margin-right: .65em; background: var(--accent); animation: spin 2s linear infinite }
+.caption h2 { font-size: min(8.65cqw,17cqh); line-height: 1.04; margin: .19em 0; }
+.caption h2 span { display: inline-block; max-width: 100%; animation: stamp .65s calc(.47s + var(--i)*.11s) var(--ease) both }
+@keyframes stamp {
+  0% { transform: translateY(75%) rotate(13deg) scale(1.35); opacity: 0; text-shadow: 0 .25em var(--accent),0 .45em var(--accent) }
+  45% { text-shadow: 0 .045em var(--accent),0 .09em var(--accent) }
+  to { text-shadow: 0 0 var(--accent),0 0 var(--accent) }
 }
-@keyframes count-out {
-  0% { transform: translateY(0) skewY(6deg) }
-  100% { transform: translateY(-140cqh) skewY(-9deg) }
+.caption p { font-size: min(2.15cqw,5cqh); line-height: 1.2; letter-spacing: -.04em; animation: arrive .57s .67s var(--ease) both }
+.film { display: flex; gap: 1.5em; position: absolute; top: 3cqh; left: 0; width: max-content; font: 400 4cqmin/1.25 Anton,sans-serif; text-transform: uppercase; animation: crawl 4s linear both }
+.film span { white-space: pre; padding-inline: .5em }
+.flipped .film { animation-direction: reverse }
+@keyframes crawl { from { translate: -25% } to { translate: 0 } }
+.feature .poster { z-index: 2; width: 100%; height: 100%; min-width: 0; min-height: 0; aspect-ratio: auto; animation: pan .96s cubic-bezier(.76,0,.16,1) both }
+@keyframes pan {
+  0% { transform: translate(var(--x),var(--y)) scale(3.7) rotate(-18deg) }
+  28% { transform: translate(var(--x),var(--y)) scale(2.2) }
 }
-.caption p { font-size: min(2.15cqw,5cqh); line-height: 1.2; letter-spacing: -.04em; animation: arrive .62s .34s var(--ease) both }
-.feature .poster { width: 100%; height: 100%; aspect-ratio: auto; animation: unveil 4s var(--ease) both }
-@keyframes unveil {
-  from { clip-path: circle(0%); transform: scale(1.8) rotate(-14deg) }
-  28% { clip-path: circle(75%); transform: scale(1) }
-  to { clip-path: circle(75%); transform: scale(1.04) }
+.tone-0 .poster { animation-name: flip-in }
+@keyframes flip-in {
+  0% { transform: translate(var(--x),var(--y)) scale(2.5) rotate(9deg) }
+  37% { transform: translate(var(--x),var(--y)) scale(2.2) }
 }
-.ending { align-content: center; animation: shutter .48s var(--ease) both }
+.tone-2 .poster { animation-name: iris }
+@keyframes iris {
+  0% { transform: translate(var(--x),var(--y)) scale(2.1); clip-path: circle(0%) }
+  42% { transform: translate(var(--x),var(--y)) scale(2.1); clip-path: circle(65%) }
+  to { clip-path: circle(80%) }
+}
+.ending { align-content: center; animation: shutter .48s var(--ease) both; background: #ffe258 }
+.ending::before { content: ""; position: absolute; width: 160cqmax; aspect-ratio: 1; background: repeating-conic-gradient(transparent 0deg 10deg, #ffca33 10deg 20deg); animation: spin 32s linear infinite }
+.ending > * { position: relative }
 .ending img { width: 47cqmin; animation: pop .9s var(--ease) both, drift 3s 1s infinite }
-.ending h2 { font-size: min(13cqw,26cqh); margin: .1em 0; animation: lift-in .64s .24s var(--ease) both }
+.ending h2 { font-size: min(13cqw,26cqh); margin: .1em 0; text-shadow: .04em .04em var(--paper); animation: stamp .64s .24s var(--ease) both }
 .ending a { font-size: 4cqmin; font-weight: bold; animation: arrive .55s .68s var(--ease) both; text-decoration: underline }
-@media (max-aspect-ratio: 1/1) {
-  .feature { grid-template-columns: 1fr; grid-template-rows: 48% 52% }
+@container (aspect-ratio > 9/4) { .film { display: none } }
+@container (aspect-ratio <= 1/1) {
+  .feature, .feature.flipped { grid-template-columns: minmax(0,1fr); grid-template-rows: 48% 52%; --x: 0%; --y: 54% }
   .feature .poster { order: -1 }
+  .film { display: none }
   .caption h2 { font-size: min(13cqw,9cqh) }
   .credit { font-size: min(4cqw,2.6cqh) }
   .caption p { font-size: min(5cqw,3.15cqh) }
@@ -282,13 +325,32 @@ dialog button:hover { color: var(--orange) }
   .controls { font-size: 12px }
 }
 
+@media (max-width: 740px) and (orientation: portrait) {
+  .controls { flex-wrap: wrap; justify-content: space-between; padding-top: 0 }
+  .scrub { order: -1; flex: 0 0 100% }
+  .scrub.waveform::before { inset: 6px 0 }
+  .controls .sound-button { font-size: 13px; gap: .48em }
+  .controls .runtime::before { content: "/ " }
+  .controls .sound-button span { position: static; clip-path: none }
+}
+@media (max-width: 360px) {
+  .controls .runtime { display: none }
+}
+@supports (animation-timeline: view()) {
+  .cover { view-timeline: --intro }
+  .cover h1 > span, .cover .space .sky {
+    animation: depart linear both;
+    animation-timeline: --intro;
+    animation-range: exit 5% exit 85%;
+  }
+  .cover h1 > span:nth-child(odd) { --slide: -32% }
+  .cover .space .sky { animation-name: float-out }
+  @keyframes depart { to { translate: var(--slide, -16%) 0; opacity: .2 } }
+  @keyframes float-out { to { rotate: 14deg; scale: .84 } }
+}
+
 /* Keep one clear frame per composition with reduced motion. */
-.still .opening :is(.echo, img), .still .feature::after { display: none }
-.still .terminal i { translate: calc((var(--i) - 2)*3cqw) calc((2 - var(--i))*2cqw) }
-.still .type i { rotate: 25deg }
-.still .type i+i { rotate: -25deg }
-.still .paper i { rotate: calc((var(--i) - 1.5)*19deg) }
-.still .signal i { rotate: calc(var(--i)*56deg) }
+.still .opening :is(.echo, img), .still .wipe { display: none }
 .still .ticker .track { width: 100% }
 .still .track > div { flex-wrap: wrap; height: auto; min-height: var(--band); padding: 10px; gap: 12px }
 .still .track > div+div, .still .track svg { display: none }

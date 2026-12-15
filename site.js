@@ -64,30 +64,6 @@ for (let i = 0; i < 2; i++) {
   $(".track").append(strip);
 }
 
-// The same six illustrations are used on the page and in the player.
-function poster(project) {
-  const box = document.createElement("div");
-  box.className = "poster";
-  box.setAttribute("aria-hidden", "true");
-  function repeat(count, content) {
-    return Array.from({length: count}, (_, i) =>
-      '<i style="--i:' + i + '">' + content(i) + '</i>').join("");
-  }
-  const art = {
-    terminal: () => repeat(5, () => "<b>&gt;</b><b>_</b>"),
-    type: () => '<i></i><i></i><strong></strong>',
-    sound: () => repeat(42, i => '<b style="--h:' + (20 + 75 * Math.sin(i * .21) ** 2) + '%"></b>'),
-    paper: () => repeat(4, () => "<b></b>"),
-    keys: () => repeat(3, i => ["kh", "zh", "ng"][i]),
-    signal: () => repeat(9, () => "<b></b>"),
-  };
-  const style = Object.hasOwn(art, project.art) ? project.art : "type";
-  box.classList.add(style);
-  box.innerHTML = art[style]();
-  if (style === "type") box.querySelector("strong").textContent = project.title.slice(0, 1);
-  return box;
-}
-
 const projects = portfolio.projects.filter(p => p.title?.trim());
 $(".heading sup").textContent = "(" + pad(projects.length) + ")";
 const reveal = new IntersectionObserver(entries => {
@@ -107,7 +83,23 @@ projects.forEach((project, i) => {
   card.querySelector(".meta span:last-child").textContent = project.stack;
   card.querySelector("h3 span").textContent = project.title;
   card.querySelector("p").textContent = project.description;
-  card.prepend(poster(project));
+  const art = poster(project);
+  card.prepend(art);
+  let x = 0, y = 0, zoom = 1, dx = 0, dy = 0;
+  card.onpointermove = event => {
+    const rect = art.getBoundingClientRect();
+    x = 85 * ((event.clientX - rect.left) / rect.width - .5);
+    y = 55 * ((event.clientY - rect.top) / rect.height - .5);
+  };
+  card.onpointerleave = () => { x = y = 0 };
+  card.draw = (time, still) => {
+    dx += (x - dx) * .12;
+    dy += (y - dy) * .12;
+    zoom += ((card.matches(":hover, :focus-visible") ? 1.13 : 1) - zoom) * .13;
+    if (still) art.draw(1.42);
+    else art.draw(time + i * 2, zoom, dx, dy);
+  };
+  new ResizeObserver(() => card.draw(1.42, true)).observe(art);
   $(".projects").append(card);
   reveal.observe(card);
 });
@@ -123,7 +115,73 @@ function fitTitle() {
 new ResizeObserver(fitTitle).observe($(".hero"));
 document.fonts.ready.then(fitTitle);
 
-$(".cover").addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse") return;
+const cover = $(".cover");
+const sun = $(".sun");
+let lastX = 0, lastY = 0, beat = 0;
+function spark(x, y, distance, size, angle) {
+  const star = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  star.setAttribute("viewBox", "-50 -50 100 100");
+  star.setAttribute("aria-hidden", "true");
+  star.classList.add("spark");
+  star.innerHTML = Math.random() < .6 ? '<use href="#shine"/>' : '<use href="#burst"/>';
+  Object.assign(star.style, {
+    left: x - size / 2 + "px", top: y - size / 2 + "px", width: size + "px",
+    color: ["var(--ink)", "var(--orange)", "var(--sticker)"][Math.floor(Math.random() * 3)]
+  });
+  cover.append(star);
+  const dx = distance * Math.cos(angle), dy = distance * Math.sin(angle);
+  star.animate([
+    {transform: "scale(0)"},
+    {transform: "translate(" + dx * .76 + "px," + dy * .76 + "px) rotate(50deg)", offset: .37},
+    {transform: "translate(" + dx + "px," + dy + "px) scale(0) rotate(160deg)"}
+  ], {duration: 400 + distance * 1.4, easing: "ease-out"}).onfinish = () => star.remove();
+}
+
+cover.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || still()) return;
   $(".space").style.translate = (e.clientX / innerWidth - .5) * 22 + "px " + (e.clientY / innerHeight - .5) * 18 + "px";
+  if (Math.hypot(e.pageX - lastX, e.pageY - lastY) < 65) return;
+  lastX = e.pageX;
+  lastY = e.pageY;
+  spark(lastX, lastY, 35, 12 + Math.random() * 12, Math.random() * 6.28);
 });
+
+function ripple() {
+  title.querySelectorAll("i").forEach((letter, i) => {
+    letter.animate([{}, {transform: "translateY(-.055em) rotate(-4deg)", color: "var(--orange)"}, {}],
+      {duration: 410, delay: i * 42, easing: "ease-in-out"});
+  });
+}
+
+$("#remix").onclick = () => {
+  cover.dataset.mix = ((Number(cover.dataset.mix) || 0) + 1) % 3;
+  music.scratch();
+  if (still()) return;
+  ripple();
+  $(".cat").animate([{scale: ".72", rotate: "-30deg"}, {scale: "1.09", rotate: "6deg"}, {scale: "1", rotate: "0deg"}],
+    {duration: 640, easing: "cubic-bezier(.2,.7,.22,1)"});
+  const rect = $(".space").getBoundingClientRect();
+  for (let i = 0; i < 36; i++) {
+    spark(rect.left + rect.width / 2, rect.top + scrollY + rect.height / 2,
+      rect.width * (.36 + Math.random() * .45), 14 + Math.random() * 36, i * Math.PI / 18);
+  }
+};
+
+const cards = Array.from(document.querySelectorAll(".projects a"));
+function galleryFrame(ms) {
+  requestAnimationFrame(galleryFrame);
+  if (player.open || document.body.classList.contains("still")) return;
+  const time = music.time(false) ?? ms / 1000;
+  if (cover.classList.contains("visible")) {
+    const pulse = time * 2;
+    sun.style.scale = 1 + .06 * Math.exp(-6 * (pulse % 1));
+    if (Math.floor(pulse) !== beat) {
+      beat = Math.floor(pulse);
+      if (beat % 16 === 8) ripple();
+    }
+  }
+  for (const card of cards) {
+    if (card.classList.contains("visible")) card.draw(time, false);
+  }
+}
+requestAnimationFrame(galleryFrame);

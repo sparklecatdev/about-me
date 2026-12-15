@@ -13,8 +13,8 @@ You can also download the edited `content.js` and replace it in a local checkout
 
 ## Run locally
 
-No build or installation is needed. Open `index.html` directly or run `python3 -m http.server 8000` here and visit [localhost](http://localhost:8000/). Use the server for the editor’s new-tab preview.
+No build or installation is needed. Open `index.html` directly or run `python3 -m http.server 8000` here and visit [localhost](http://localhost:8000/). Use the server for sound and the editor’s new-tab preview.
 
-The player uses Space to play or pause, the arrow keys to seek and Escape to close. Sound is off by default. The site follows the system’s reduced motion setting.
+The player uses Space to play or pause, the arrow keys to seek and Escape to close. Select **Sound off** to start the soundtrack. The 32-second track loops automatically for longer reels. Use **Remix** on the homepage to cycle through three color schemes. The site follows the system’s reduced motion setting.
 
 [Project license](LICENSE.txt) · [Anton font license](assets/fonts/OFL.txt)
