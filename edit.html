@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Portfolio editor</title>
+  <link rel="icon" href="assets/cat.svg">
+  <style>
+    @font-face { font-family: Anton; src: url(assets/fonts/anton.woff2) }
+    * { box-sizing: border-box }
+    body { margin: auto; padding: 0 5vw 8vh; max-width: 950px; background: #f8f5ec; color: #141210; font: 16px/1.45 Helvetica, Arial, sans-serif }
+    h1, h2 { font: 400 clamp(42px,7vw,72px)/1.08 Anton, sans-serif; text-transform: uppercase; margin-bottom: .3em }
+    h2 { font-size: 32px; margin: 0 }
+    a { color: inherit; font-weight: bold }
+    header, section, aside { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+    header { position: sticky; top: 0; background: #f8f5ec; padding: 15px 0; border-bottom: 2px solid; z-index: 1 }
+    output { flex-basis: 100%; font-size: 14px }
+    output:empty { display: none }
+    button { font: bold 15px Helvetica, sans-serif; border: 1px solid; padding: 11px 18px; border-radius: 24px; cursor: pointer; background: transparent; color: inherit }
+    #copy, #add { color: #f8f5ec; background: #141210 }
+    button:disabled { opacity: .35; cursor: default }
+    button:enabled:hover, #copy:hover, #add:hover { background: #ff4b16; color: #141210 }
+    section { justify-content: space-between; margin: 30px 0 16px }
+    fieldset { border: 1px solid #aaa395; margin: 0 0 20px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; scroll-margin-top: 150px; min-width: 0 }
+    label { display: block; font-weight: bold; font-size: 14px; min-width: 0 }
+    .full, aside { grid-column: 1 / -1 }
+    input, select, textarea { display: block; width: 100%; color: inherit; font: 16px/1.4 Helvetica, sans-serif; background: white; border: 1px solid #aaa395; border-radius: 4px; margin-top: 4px; padding: 10px }
+    textarea { resize: vertical }
+    aside b { margin-right: auto }
+    @media(max-width:600px) {
+      fieldset { grid-template-columns: 1fr; padding: 12px }
+      button { font-size: 14px; padding: 10px 12px }
+      aside, header { gap: 6px }
+    }
+  </style>
+  <script src="content.js"></script>
+</head>
+<body>
+  <h1>Portfolio editor</h1>
+  <p>Edits stay in this tab. Preview your changes, then choose <b>Copy file</b>. Replace everything in <a href="https://github.com/sparklecatdev/about-me/edit/main/content.js" target="_blank" rel="noopener">content.js on GitHub</a> and commit to publish. You can also download the file.</p>
+  <header>
+    <button id="preview">Preview ↗</button>
+    <button id="copy">Copy file</button>
+    <button id="download">Download</button>
+    <output role="status"></output>
+  </header>
+  <form>
+    <section><h2>Profile</h2></section>
+    <fieldset id="profile" aria-label="Profile">
+      <label>Name<input name="name" required maxlength="24"></label>
+      <label>GitHub URL<input type="url" pattern="https://.+" title="Use an HTTPS link" name="github" required></label>
+      <label>Greeting<input name="greeting" required></label>
+      <label>Skills (comma-separated)<input name="skills"></label>
+      <label class="full">Headline (one line per row)<textarea name="headline" required></textarea></label>
+      <label>Projects heading<input name="work" required></label>
+      <label>About heading<input name="about" required></label>
+      <label class="full">About paragraph<textarea name="bio" rows="3"></textarea></label>
+      <label class="full">Second paragraph<textarea name="story" rows="3"></textarea></label>
+    </fieldset>
+    <section><h2>Projects</h2><button type="button" id="add">+ Add project</button></section>
+    <div id="list"></div>
+  </form>
+  <template>
+    <fieldset>
+      <aside>
+        <b></b>
+        <button type="button" class="up">Move up</button>
+        <button type="button" class="down">Move down</button>
+        <button type="button" class="remove">Remove</button>
+      </aside>
+      <label>Project name<input name="title" required></label>
+      <label>Tools and languages<input name="stack" required></label>
+      <label>Project URL<input type="url" name="url" pattern="https://.+" title="Use an HTTPS link" required></label>
+      <label>Animation<select name="art">
+        <option value="type">Orbiting initial</option>
+        <option value="terminal">Terminal</option>
+        <option value="sound">Sound wave</option>
+        <option value="paper">Paper fan</option>
+        <option value="keys">Keyboard</option>
+        <option value="signal">Signal</option>
+      </select></label>
+      <label class="full">Short description<textarea name="description" required rows="2"></textarea></label>
+    </fieldset>
+  </template>
+  <script>
+    const form = document.querySelector("form");
+    const list = document.querySelector("#list");
+    const statusLine = document.querySelector("output");
+    const profile = document.querySelector("#profile");
+    function fill(group, data) {
+      for (const field of group.elements) {
+        if (field.name && data[field.name]) field.value = data[field.name];
+      }
+    }
+    function numberRows() {
+      Array.from(list.children).forEach((row, i) => {
+        row.querySelector("b").textContent = "#" + (i + 1);
+        row.querySelector(".up").disabled = !i;
+        row.querySelector(".down").disabled = !row.nextElementSibling;
+      });
+      statusLine.textContent = "";
+    }
+    function addRow(project) {
+      const row = document.querySelector("template").content.firstElementChild.cloneNode(true);
+      fill(row, project);
+      const title = row.querySelector("input");
+      row.querySelector(".remove").onclick = () => {
+        if (title.value && !confirm("Remove " + title.value + " from this draft?")) return;
+        row.remove();
+        numberRows();
+      };
+      function move(before) {
+        list.insertBefore(row, before);
+        numberRows();
+        row.scrollIntoView({block: "center"});
+      }
+      row.querySelector(".up").onclick = () => move(row.previousElementSibling);
+      row.querySelector(".down").onclick = () => move(row.nextElementSibling.nextElementSibling);
+      list.append(row);
+      return row;
+    }
+    fill(profile, portfolio);
+    portfolio.projects.forEach(addRow);
+    numberRows();
+    document.querySelector("#add").onclick = () => {
+      const row = addRow({});
+      list.prepend(row);
+      numberRows();
+      row.scrollIntoView({block: "center"});
+      row.querySelector("input").focus();
+    };
+    form.oninput = () => statusLine.textContent = "";
+    form.onsubmit = event => event.preventDefault();
+    function read(group) {
+      const data = {};
+      for (const field of group.elements) {
+        if (!field.name) continue;
+        data[field.name] = field.value.trim();
+        field.setCustomValidity(field.required && !data[field.name] ? "Enter some text." : "");
+      }
+      return data;
+    }
+    document.querySelector("header").onclick = async event => {
+      if (event.target.tagName !== "BUTTON") return;
+      const data = {...read(profile), projects: Array.from(list.children, read)};
+      if (!form.reportValidity()) return;
+      const source = "// Edit here or use edit.html. Each project gets a four-second scene in the reel.\n" +
+        "const portfolio = " + JSON.stringify(data, null, 2) + ";\n";
+      switch (event.target.id) {
+        case "preview":
+          try {
+            sessionStorage.setItem("portfolio-preview", JSON.stringify(data));
+            if (!window.open("index.html#preview", "_blank")) throw new Error();
+            statusLine.textContent = "Preview opened in a new tab.";
+          } catch {
+            statusLine.textContent = "Allow pop-ups and site storage, or download the file to preview locally.";
+          }
+          break;
+        case "copy":
+          try {
+            await navigator.clipboard.writeText(source);
+            statusLine.innerHTML = 'Copied. Replace the contents of <a href="https://github.com/sparklecatdev/about-me/edit/main/content.js" target="_blank" rel="noopener">content.js on GitHub</a> and commit.';
+          } catch {
+            statusLine.textContent = "Clipboard access failed. Use Download instead.";
+          }
+          break;
+        case "download":
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([source], {type: "text/javascript"}));
+          link.download = "content.js";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+          statusLine.textContent = "Replace content.js in the repository with your download and commit.";
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+@font-face {
+  font-family: Anton;
+  src: url("assets/fonts/anton.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --paper: #f8f5ec;
+  --ink: #141210;
+  --orange: #ff4b16;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(.19,.9,.26,1);
+  --edge: 5.35vw;
+  --band: clamp(64px, 8.6svh, 100px);
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif }
+body::after, dialog::after {
+  content: ""; position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  background: url("assets/grain.svg"); opacity: .075; mix-blend-mode: multiply;
+}
+::selection { color: var(--paper); background: var(--ink) }
+a, button { font: inherit; letter-spacing: inherit; color: inherit; text-decoration: none; cursor: pointer }
+button { border: none; padding: 0; background: none }
+:focus-visible { outline: 3px solid #467bce; outline-offset: 5px }
+h1, h2, h3, p { margin: 0 }
+svg { fill: currentColor; width: 1.25em; display: block }
+.symbols { position: absolute; width: 0; height: 0 }
+.up-right { transform: rotate(-45deg) }
+.wrap { width: min(100% - var(--edge) * 2, 1750px); margin: auto }
+.cover { display: flex; flex-direction: column; overflow: clip; min-height: 100svh }
+header, nav, .brand, nav a, .sound-button, .actions, .actions > *, .greeting, .all, footer, footer a { display: flex; align-items: center }
+header.wrap { margin-block: 0; padding-block: clamp(25px, 3.45vh, 54px); display: grid; grid-template-columns: 1fr auto 1fr }
+.brand { justify-self: start; font-size: clamp(21px, 1.78vw, 32px); letter-spacing: -.065em; font-weight: 750 }
+.brand img { width: 1.7em; height: auto; margin-right: .35em; transition: transform .4s var(--ease) }
+.brand:hover img { transform: rotate(-16deg) }
+nav { gap: 3.1vw; font-weight: 550; font-size: clamp(16px, 1.2vw, 22px); letter-spacing: -.03em }
+nav a, .actions a, .all, footer a { gap: .17em; position: relative; padding-block: .35em }
+nav a::after, .actions a::after, .all::after, footer a::after {
+  content: ""; position: absolute; inset: auto 0 .15em; height: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: 0; transition: transform .28s var(--ease);
+}
+:is(nav a, .actions a, .all, footer a):hover::after { transform: scaleX(1) }
+.sound-button { justify-self: end; gap: .76em; font-size: clamp(14px, 1.04vw, 19px); letter-spacing: -.02em; font-weight: 550; padding: .65em 1.08em; border-radius: 3em; border: 1.4px solid }
+.sound-button i { height: 1.2em; display: flex; align-items: center; gap: 2px }
+.sound-button b { display: block; background: currentColor; width: 2px; height: 38%; border-radius: 2px }
+.sound-button b:nth-child(even) { height: 80%; animation-delay: -.18s }
+.sound-button b:nth-child(3) { height: 100%; animation-delay: -.32s }
+.sound-button b:nth-child(4) { animation-delay: -.48s; height: 62% }
+.sound-button[aria-pressed=true] b { color: var(--orange); animation-name: pump; animation-iteration-count: infinite; animation-duration: .56s }
+@keyframes pump { 50% { transform: scaleY(.25) } }
+.hero { flex: 1; display: grid; grid-template-columns: 53% 47%; align-items: center; padding-block: 3.3svh 5svh; position: relative }
+.copy { min-width: 0; position: relative; z-index: 1 }
+.greeting { font-size: clamp(20px, 1.8vw, 36px); font-weight: 550; letter-spacing: -.05em; gap: .36em; margin-bottom: min(2.05vw, 40px) }
+.greeting svg { color: var(--orange); width: 1.31em; transform: translateY(-.1em); animation: pop .7s var(--ease) }
+h1, h2 { text-transform: uppercase; font: 400 min(12.65vw, 249px)/.99 Anton, Impact, sans-serif; letter-spacing: -.016em }
+h1 { margin-left: -.027em; letter-spacing: .002em }
+h1 i { display: inline-block; font-style: normal }
+@media (hover: hover) {
+  h1 i { transition: translate .54s var(--ease); text-shadow: 0 1.1em var(--orange) }
+  body:not(.still) h1 span span:hover i { translate: 0 -1.1em; transition-duration: .27s }
+}
+h1 > span { display: block; width: max-content; white-space: pre; clip-path: inset(-3% -.1em -2%) }
+h1 span span, h1 > span:last-child::after {
+  display: inline-block; animation: lift .85s var(--ease) backwards; animation-delay: calc(var(--i) * 30ms);
+}
+h1 > span:last-child::after { content: ""; width: .16em; height: .16em; background: var(--orange); margin-left: .052em; --i: 18 }
+@keyframes lift { from { transform: translateY(112%) skewY(8deg) } }
+@keyframes pop { from { transform: scale(0) rotate(-80deg) } }
+.actions { gap: min(2.6vw, 52px); margin-top: min(3.1vw, 60px); font-weight: 550; font-size: clamp(16px, 1.22vw, 23px); letter-spacing: -.025em; animation: arrive .8s .48s var(--ease) backwards }
+.actions a { gap: .45em }
+.actions a svg { transform: rotate(90deg); transition: translate .3s var(--ease) }
+.actions a:hover svg { translate: 0 3px }
+#start { background: var(--ink); color: var(--paper); gap: .62em; padding: 1.06em 1.56em; border-radius: 5em; transition: transform .3s, background .3s, color .3s }
+#start svg { width: .9em }
+#start:hover, header .sound-button:hover { background: var(--orange); color: var(--ink); border-color: var(--orange); transform: translateY(-2px) }
+header .sound-button:hover b { color: var(--ink) }
+.runtime { font: 500 .78em var(--mono); letter-spacing: -.04em }
+#start .runtime { opacity: .72; margin-left: .42em }
+.space { width: 50%; position: absolute; right: -1.7%; aspect-ratio: 1; transition: translate .8s ease-out; animation: arrive 1s var(--ease) }
+.sky { width: 100%; overflow: visible }
+.cat { width: 78%; position: absolute; top: 10%; left: 11%; height: auto; animation: drift 5s ease-in-out infinite }
+.orange { fill: var(--orange) }
+.twinkle { animation: sparkle 3s ease-in-out infinite; transform-origin: 0 0 }
+g:nth-child(even) > .twinkle { animation-delay: -1.7s }
+g:nth-child(3n) > .twinkle { animation-delay: -.75s }
+.orbit { stroke-dasharray: 1; animation: draw 1.45s var(--ease) both }
+.satellite { offset-path: ellipse(298px 105px at 300px 313px); offset-anchor: 598px 313px; animation: orbit 13s linear infinite }
+@keyframes orbit { to { offset-distance: 100% } }
+@keyframes draw { from { stroke-dashoffset: 1 } }
+@keyframes sparkle { 50% { scale: .66; rotate: 12deg } }
+@keyframes drift { 0%,100% { transform: translateY(1.8%) rotate(1.5deg) } 50% { transform: translateY(-2%) rotate(-1.5deg) } }
+@keyframes arrive { from { opacity: 0; transform: translateY(36px) } }
+.ticker { background: var(--ink); color: var(--paper); overflow: hidden }
+.track, .track > div, .track span { display: flex; align-items: center }
+.track { width: max-content; animation: ticker 32s linear infinite }
+.track > div { min-width: 100vw; justify-content: space-around; height: var(--band) }
+.track span { font: 400 clamp(23px, min(2.36vw, 4.2svh),48px)/1 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em }
+.track svg { width: .85em; margin-inline: 3.4vw; color: var(--orange); animation: spin 9s linear infinite }
+@keyframes spin { to { rotate: 360deg } }
+@keyframes ticker { to { transform: translateX(-50%) } }
+
+/* Work index */
+#projects { padding-block: 8vw }
+.heading { display: flex; align-items: start; gap: 1.2vw; margin-bottom: 4vw }
+h2 { font-size: clamp(45px, 7.2vw, 140px); line-height: 1.08; overflow-wrap: anywhere }
+sup { font: bold clamp(16px,1.6vw,29px) var(--mono); margin-top: .38em }
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5vw 2.7vw }
+.projects a { display: block; overflow-wrap: anywhere }
+.projects .seen { animation: arrive .72s var(--ease) both }
+.meta { display: flex; justify-content: space-between; font: 600 clamp(12px,1vw,17px) var(--mono); text-transform: uppercase; margin: 1.45em 0 1em }
+h3 { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px,3vw,54px); letter-spacing: -.06em; line-height: 1.1 }
+h3 svg { width: 1em; flex: none; transition: translate .4s var(--ease) }
+.projects a:hover h3 svg { translate: .1em -.1em }
+.projects p { font-weight: 400; font-size: clamp(17px,1.4vw,25px); letter-spacing: -.025em; max-width: 49ch; margin-top: .58em }
+.all { width: fit-content; font-size: clamp(19px,1.7vw,30px); letter-spacing: -.04em; font-weight: 600; margin-top: 3vw }
+.all::after { transform: scaleX(1) }
+.all:hover::after { transform: scaleX(.3) }
+#about { padding-block: 8vw; background: var(--orange) }
+#about > div { display: grid; grid-template-columns: 2fr 3fr; gap: 5vw }
+#about img { margin-top: 2vw; transform: rotate(-12deg) }
+#about p { font-size: clamp(24px,2.5vw,48px); line-height: 1.18; letter-spacing: -.045em; text-wrap: pretty }
+#about p+p { margin-top: 1.25em; font-size: clamp(18px,1.62vw,32px); line-height: 1.38; letter-spacing: -.025em }
+footer { justify-content: space-between; padding-block: 2.2em; letter-spacing: -.025em }
+footer svg { transform: rotate(-90deg) }
+
+/* Motion prints. All sizes are relative to the print width. */
+.poster { container-type: inline-size; aspect-ratio: 1.68; display: grid; place-items: center; position: relative; overflow: hidden; background: var(--orange); color: var(--ink) }
+.poster i { display: grid; place-items: center; position: absolute; font-style: normal }
+.poster i, .poster b { transition: scale .5s var(--ease) }
+a:hover .poster i { scale: 1.08 }
+.terminal i { width: 46%; aspect-ratio: 1.45; border: 1cqw solid; background: var(--paper); border-radius: 2cqw; transform: rotate(-10deg); animation: stack 4s ease-in-out infinite; display: flex; justify-content: center; font: bold 20cqw/1 var(--mono) }
+.terminal i:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.terminal b+b { color: var(--orange); animation: blink 1s steps(2,jump-none) infinite }
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes stack {
+  0%, 100% { translate: calc((var(--i) - 2) * 3cqw) calc((2 - var(--i)) * 2cqw) }
+  47%, 54% { translate: calc((var(--i) - 2) * .6cqw) calc((2 - var(--i)) * .5cqw) }
+}
+.type, .paper { background: #e6deca }
+.type i { width: 76%; height: 48%; border-radius: 100%; border: .38cqw solid; animation: spin 15s infinite linear }
+.type i+i { animation-direction: reverse }
+.type strong { font: italic bold 44cqw/.8 Georgia, serif; color: var(--orange); z-index: 1; text-shadow: .8cqw .8cqw var(--ink); transform: translate(-6%,-8%) }
+.sound.poster, .signal { background: var(--ink) }
+.poster.sound { display: flex; justify-content: center; gap: .68cqw; padding: 0; border: none; border-radius: 0 }
+.poster.sound i { position: static; height: 78%; width: 1.3cqw }
+.poster.sound b { background: var(--orange); width: 100%; height: var(--h); animation: wave 1.6s ease-in-out calc(var(--i)*-.085s) infinite }
+.poster.sound i:nth-child(4n) b { background: var(--paper) }
+@keyframes wave { 50% { transform: scaleY(.16) } }
+.paper i { width: 30%; aspect-ratio: .75; background: var(--paper); border: .8cqw solid; box-shadow: .8cqw .8cqw; transform-origin: center 85%; animation: fan 4s var(--ease) infinite }
+.paper i:last-child { background: var(--orange) }
+.paper b { width: 74%; height: 64%; background: repeating-linear-gradient(currentColor 0 1.2cqw, transparent 1.2cqw 4cqw) }
+@keyframes fan { 0%, 100% { rotate: calc((var(--i) - 1.5)*19deg) } 50% { rotate: calc((var(--i) - 1.5)*-6deg) } }
+.keys i { width: 22%; aspect-ratio: 1; font: 700 9cqw/1 var(--mono); background: var(--paper); border: .9cqw solid; border-radius: 3cqw; rotate: -10deg; translate: calc((var(--i) - 1)*24cqw) calc((1 - var(--i))*4.3cqw); animation: press 2s calc(var(--i)*.25s) infinite }
+@keyframes press { 0%, 32%, 100% { transform: translateY(-2cqw); box-shadow: 0 5cqw } 15% { transform: translateY(2cqw); box-shadow: 0 1cqw } }
+.signal i { width: calc(10% + var(--i)*9%); aspect-ratio: 1; border: .3cqw solid var(--paper); border-radius: 100%; animation: spin calc(2s + var(--i)*1s) linear infinite }
+.signal b { position: absolute; left: 0; translate: -50%; background: var(--orange); width: 4cqw; height: 4cqw; border-radius: 50% }
+
+@media (max-width: 950px) {
+  header.wrap { grid-template-columns: 1fr auto auto; gap: 4vw }
+  .actions { gap: 2vw; font-size: 15px }
+  #start { padding: 1em 1.2em }
+  .hero { padding-block: 5vh }
+  .cover { min-height: min(100svh, 85vw) }
+}
+@media (max-width: 740px) {
+  .cover { min-height: 100svh }
+  header.wrap { padding-block: 20px; gap: 5vw }
+  nav { gap: 5vw; font-size: 15px }
+  .brand { font-size: clamp(17px, 4.6vw, 23px) }
+  .brand img { width: 1.55em }
+  nav a:last-child { display: none }
+  header .sound-button { padding: 0; width: 36px; height: 36px; justify-content: center }
+  header .sound-button span { position: absolute; clip-path: inset(50%) }
+  .hero { display: flex; flex-direction: column; justify-content: center; align-items: center; padding-block: 3svh 3.5svh; gap: 1.5svh }
+  .copy { width: 100%; display: contents }
+  .greeting { margin-bottom: .35em; font-size: 19px }
+  h1 { font-size: min(21.8vw, 12.8svh); text-align: center; max-width: 100%; margin: 0 }
+  h1 > span { margin: auto }
+  .space { position: relative; right: auto; width: min(88vw, 43svh); margin-block: -1svh }
+  .actions { order: 1; margin-top: 1vh; gap: 5vw; font-size: clamp(14px, 3.9vw, 17px) }
+  #start { padding: 1.05em 1.35em }
+  #start .runtime { display: none }
+  .track span { font-size: 21px }
+  .track svg { margin-inline: 6vw }
+  :root { --band: 56px }
+  .heading h2 { font-size: 11.5vw }
+  .heading { gap: 2vw; margin-bottom: 8vw }
+  #projects, #about { padding-block: 15vw }
+  .projects, #about > div { grid-template-columns: 1fr; gap: 10vw }
+  #about img { display: none }
+  .all { margin-top: 8vw }
+  footer { font-size: 14px }
+}
+@media (max-width: 740px) and (max-height: 720px) {
+  .hero { padding-block: 1svh; gap: 1svh }
+  header.wrap { padding-block: 13px }
+  .space { width: min(80vw,37svh) }
+  h1 { font-size: min(21.8vw,12svh) }
+  :root { --band: 50px }
+}
+.cover:not(.visible) *, .projects a:not(.visible) *, body:has(dialog[open]) > :not(dialog) * { animation-play-state: paused }
+body.still *, body.still *::after { animation: none !important; transition: none !important; scroll-behavior: auto }
+body.still .space { translate: none !important }
+html:has(.still) { scroll-behavior: auto }
+
+/* Full-screen player */
+html:has(dialog[open]) { overflow: hidden }
+dialog {
+  padding: 0; border: 0; max-width: none; max-height: none; width: 100%; height: 100%;
+  background: var(--ink); color: var(--paper); overflow: hidden;
+}
+dialog[open] { display: grid; grid-template-rows: auto 1fr auto }
+.player-top, .controls { display: flex; gap: 2vw; padding: 1.4vh 3vw; align-items: center }
+.player-top { grid-row: 1; justify-content: space-between; font-weight: bold; letter-spacing: -.04em; font-size: 20px }
+.player-top button, #toggle { display: grid; place-items: center; min-width: 40px; min-height: 40px }
+dialog button:hover { color: var(--orange) }
+#toggle[aria-label=Pause] use, #toggle:not([aria-label=Pause]) path { display: none }
+.controls { font: 14px var(--mono) }
+.controls input { flex: 1; min-width: 0; height: 32px; cursor: pointer; accent-color: var(--orange) }
+.controls .runtime { font: inherit }
+.controls .sound-button { font: 15px Helvetica, sans-serif }
+#screen { position: relative; overflow: hidden; container-type: size }
+.scene {
+  position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
+  background: var(--paper); color: var(--ink);
+  animation: cut .32s 3.68s ease-in forwards;
+}
+@keyframes shutter { from { clip-path: polygon(0 0,15% 0,0 100%,0 100%) } to { clip-path: polygon(0 0,115% 0,100% 100%,0 100%) } }
+@keyframes cut { from { clip-path: inset(0) } to { clip-path: inset(50% 0) } }
+.opening { background: var(--orange); animation: shutter .48s var(--ease) both, cut .32s 3.68s ease-in forwards }
+.echo { position: absolute; rotate: -9deg; animation: zoom 2.2s ease-in both }
+.echo b { display: block; text-transform: uppercase; font: 400 26cqw/1 Anton, sans-serif; animation: sweep 2.2s linear both }
+.echo b:nth-child(odd) { color: transparent; -webkit-text-stroke: .18cqw var(--ink); animation-direction: reverse }
+@keyframes sweep { from { translate: -12% } to { translate: 12% } }
+@keyframes zoom { 78% { transform: scale(1); opacity: 1 } 100% { transform: scale(3); opacity: 0 } }
+.opening img { position: absolute; width: 40cqmin; animation: badge 1.75s .47s var(--ease) both; background: var(--paper); border-radius: 50%; padding: 5cqmin; aspect-ratio: 1 }
+@keyframes badge { 0% { transform: rotate(-90deg) scale(0) } 40%,75% { transform: rotate(10deg) scale(1); opacity: 1 } 100% { transform: rotate(90deg) scale(10); opacity: 0 } }
+.opening h2 { text-align: center; white-space: pre-line; font-size: min(21cqw,36cqh); letter-spacing: 0; animation: lift-in .64s 1.98s var(--ease) both }
+@keyframes lift-in { from { translate: 0 42cqh; rotate: 9deg; opacity: 0 } }
+.feature { grid-template-columns: 1fr 1fr }
+.feature.flipped .caption { order: 1 }
+.tone-0 { background: var(--orange) }
+.tone-1 { background: var(--ink); color: var(--paper) }
+.caption { width: 88%; overflow-wrap: anywhere }
+.credit { font: 600 min(1.5cqw,4cqh) var(--mono); text-transform: uppercase; animation: arrive .5s .12s var(--ease) both }
+.caption h2 { font-size: min(8.7cqw,17cqh); line-height: 1; margin: .2em 0; }
+.caption h2 span { display: inline-block; max-width: 100%; animation: lift-in .63s calc(.09s + var(--i)*.11s) var(--ease) both }
+.feature::after {
+  content: attr(data-number); pointer-events: none; position: absolute;
+  text-align: center; width: 100%; background: var(--paper); color: var(--ink);
+  display: grid; place-items: center; height: 120%;
+  font: 400 62cqmin/1 Anton, sans-serif; animation: count-out .6s cubic-bezier(.65,0,.2,1) both;
+}
+@keyframes count-out {
+  0% { transform: translateY(0) skewY(6deg) }
+  100% { transform: translateY(-140cqh) skewY(-9deg) }
+}
+.caption p { font-size: min(2.15cqw,5cqh); line-height: 1.2; letter-spacing: -.04em; animation: arrive .62s .34s var(--ease) both }
+.feature .poster { width: 100%; height: 100%; aspect-ratio: auto; animation: unveil 4s var(--ease) both }
+@keyframes unveil {
+  from { clip-path: circle(0%); transform: scale(1.8) rotate(-14deg) }
+  28% { clip-path: circle(75%); transform: scale(1) }
+  to { clip-path: circle(75%); transform: scale(1.04) }
+}
+.ending { align-content: center; animation: shutter .48s var(--ease) both }
+.ending img { width: 47cqmin; animation: pop .9s var(--ease) both, drift 3s 1s infinite }
+.ending h2 { font-size: min(13cqw,26cqh); margin: .1em 0; animation: lift-in .64s .24s var(--ease) both }
+.ending a { font-size: 4cqmin; font-weight: bold; animation: arrive .55s .68s var(--ease) both; text-decoration: underline }
+@media (max-aspect-ratio: 1/1) {
+  .feature { grid-template-columns: 1fr; grid-template-rows: 48% 52% }
+  .feature .poster { order: -1 }
+  .caption h2 { font-size: min(13cqw,9cqh) }
+  .credit { font-size: min(4cqw,2.6cqh) }
+  .caption p { font-size: min(5cqw,3.15cqh) }
+  .echo b { font-size: 38cqw }
+  .ending a { font-size: 6cqmin }
+}
+@media (max-width: 600px) {
+  .controls .sound-button { padding: .7em }
+  .controls .sound-button span { position: absolute; clip-path: inset(50%) }
+  .controls { font-size: 12px }
+}
+
+/* Keep one clear frame per composition with reduced motion. */
+.still .opening :is(.echo, img), .still .feature::after { display: none }
+.still .terminal i { translate: calc((var(--i) - 2)*3cqw) calc((2 - var(--i))*2cqw) }
+.still .type i { rotate: 25deg }
+.still .type i+i { rotate: -25deg }
+.still .paper i { rotate: calc((var(--i) - 1.5)*19deg) }
+.still .signal i { rotate: calc(var(--i)*56deg) }
+.still .ticker .track { width: 100% }
+.still .track > div { flex-wrap: wrap; height: auto; min-height: var(--band); padding: 10px; gap: 12px }
+.still .track > div+div, .still .track svg { display: none }

@@ -1,28 +1,20 @@
 # sparklecat.dev
 
-Static personal website for sparklecat.dev. The site is built as plain HTML, CSS, JavaScript, and local image assets, so it can be hosted by any static web host.
+[Portfolio](https://sparklecat.dev/) · [Open the editor](https://sparklecat.dev/edit.html)
 
-## Structure
+## Change the site
 
-- `index.html` - projects-focused home page.
-- `donate/index.html` - donation page.
-- `assets/images/` - site artwork and image assets.
-- `robots.txt` - crawler rules.
-- `CNAME` - custom domain for GitHub Pages.
-- `LICENSE.txt` - project license.
+1. Open the editor. Change the text, add or remove projects, or move them up and down. Pick an animation for each project.
+2. Select **Preview** to try the page and reel in a new tab. Your draft stays in the browser.
+3. Select **Copy file**, open [content.js on GitHub](https://github.com/sparklecatdev/about-me/edit/main/content.js), select all, and paste.
+4. Commit to `main`. GitHub Pages publishes the changes. Reload the editor after deployment to start a new draft.
 
-## Local Preview
+You can also download the edited `content.js` and replace it in a local checkout. The project list controls the gallery, reel order, and duration. Each project gets four seconds. Keep descriptions to one or two short sentences. Use HTTPS links.
 
-Open `index.html` in a browser from the repository root.
+## Run locally
 
-For a local server preview, run:
+No build or installation is needed. Open `index.html` directly or run `python3 -m http.server 8000` here and visit [localhost](http://localhost:8000/). Use the server for the editor’s new-tab preview.
 
-```sh
-python3 -m http.server 8000
-```
+The player uses Space to play or pause, the arrow keys to seek and Escape to close. Sound is off by default. The site follows the system’s reduced motion setting.
 
-Then visit `http://localhost:8000`.
-
-## License
-
-See `LICENSE.txt`.
+[Project license](LICENSE.txt) · [Anton font license](assets/fonts/OFL.txt)

@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - index.html
+      - content.js
+      - edit.html
       - donate/**
       - assets/images/**
       - .github/workflows/privacy-check.yml
@@ -30,7 +32,7 @@ jobs:
           # Never emit actual matched personal data in public workflow logs.
           email = re.compile(r"(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}")
           payment = re.compile(r"(?i)https?://(?:www\.)?(?:ko-fi\.com|paypal\.me|cash\.app|venmo\.com)/")
-          for p in (Path("index.html"), Path("donate/index.html")):
+          for p in (Path("index.html"), Path("content.js"), Path("edit.html"), Path("donate/index.html")):
               if not p.is_file():
                   continue
               text = p.read_text(encoding="utf-8", errors="replace")
