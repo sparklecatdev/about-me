@@ -1,4 +1,4 @@
-// Edit here or use edit.html. Each project gets a three-second scene in the reel.
+// Edit here or use edit.html. Each project gets a four-second scene in the reel.
 const portfolio = {
   "name": "sparklecat",
   "github": "https://github.com/sparklecatdev",

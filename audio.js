@@ -1,25 +1,32 @@
 // Afterhours is a 16-bar loop. Web Audio lets the player seek on the same
 // clock as the visual cuts, including when a longer project list wraps.
-const beatLength = 60 / 160;
+const beatLength = 60 / 120;
 const shotLength = 8 * beatLength;
 const loopLength = 8 * shotLength;
 const music = (() => {
   const buttons = document.querySelectorAll(".sound-button");
   let context, master, track, source, start, cycle, noise;
   let analyser, bins;
-  let enabled = false, loading = false;
-  function sync() {
+  let enabled = true, mix = 0, homeTime = 0;
+  let original, rhythm, loading;
+  const labels = ["Sound on", "House mix", "Dub mix"];
+  function sync(crossfade = false) {
     if (!context) return;
     const now = context.currentTime;
+    const fade = crossfade ? .18 : .045;
     if (source) {
-      master.gain.setTargetAtTime(0, now, .009);
-      source.stop(now + .06);
+      if (!cycle) homeTime = (now - start) % loopLength;
+      const level = master.gain.value;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(level, now);
+      master.gain.linearRampToValueAtTime(0, now + fade);
+      source.stop(now + fade);
       source = null;
     }
-    if (!track || !enabled || document.hidden || (player.open && !playing)) return;
+    if (!track || !enabled || context.state !== "running" || document.hidden || (player.open && !playing)) return;
     master = context.createGain();
-    master.gain.value = 0;
-    master.gain.linearRampToValueAtTime(.65, now + .045);
+    master.gain.setValueAtTime(0, now);
+    master.gain.linearRampToValueAtTime(.65, now + fade);
     if (!analyser) {
       analyser = context.createAnalyser();
       analyser.fftSize = 512;
@@ -33,7 +40,7 @@ const music = (() => {
     source.loop = true;
     source.loopEnd = loopLength;
     source.connect(master);
-    const offset = player.open ? position : 0;
+    const offset = player.open ? position : homeTime;
     start = now - offset;
     cycle = player.open;
     source.start(now, offset % loopLength);
@@ -50,7 +57,7 @@ const music = (() => {
   // Short filtered noise transients for the buttons and the print change.
   let lastClick = -1;
   function effect(sweep = false) {
-    if (!enabled || !noise) return;
+    if (!enabled || !noise || context.state !== "running") return;
     const now = context.currentTime;
     if (!sweep && now - lastClick < .09) return;
     lastClick = now;
@@ -144,43 +151,138 @@ const music = (() => {
     scrub.classList.add("waveform");
   }
 
-  function label(message) {
+  function label(message = enabled ? labels[mix] : "Sound off") {
+    const waiting = enabled && context?.state === "suspended";
     buttons.forEach(button => {
-      button.setAttribute("aria-pressed", enabled);
-      button.querySelector("span").textContent = message;
+      button.setAttribute("aria-pressed", enabled && !waiting);
+      button.title = enabled && !waiting ? "Mute sound" : "Play sound";
+      button.querySelector("span").textContent = waiting ? "Play sound" : message;
     });
   }
-  buttons.forEach(button => button.onclick = async () => {
+  // Recut each bar of the decoded record over one of two four-bar grooves.
+  // House repeats offbeats. Dub drops the samples an octave with a tape echo.
+  function recut(dub) {
+    const rate = original.sampleRate;
+    const beat = rate * beatLength;
+    const length = rate * loopLength;
+    const output = context.createBuffer(original.numberOfChannels, length, rate);
+    const groove = 16 * beat;
+    const cuts = dub ? [0, 3, 6, 3] : [0, 3, 2, 3, 4, 1, 6, 5];
+    const stride = beat * (dub ? 1 : .5);
+    for (let ch = 0; ch < output.numberOfChannels; ch++) {
+      const input = original.getChannelData(ch);
+      const backing = rhythm.getChannelData(ch % rhythm.numberOfChannels);
+      const out = output.getChannelData(ch);
+      const echo = dub && new Float32Array(Math.round(.75 * beat));
+      let low = 0;
+      for (let step = 0; step < length / stride; step++) {
+        const bar = Math.floor(step / cuts.length);
+        const from = Math.round((bar * 4 + cuts[step % cuts.length] / 2) * beat);
+        const begin = Math.round(step * stride);
+        const end = Math.round((step + 1) * stride);
+        for (let i = begin; i < end; i++) {
+          const j = i - begin;
+          const sample = input[from + (dub ? j >> 1 : j)];
+          // Leave room for the new bass and soften the edges of each slice.
+          low += (sample - low) * .025;
+          const gate = Math.min(1, j / (rate * .004), (end - i) / (rate * .048));
+          let chop = (sample - low) * gate;
+          if (dub) {
+            chop += .42 * echo[i % echo.length];
+            echo[i % echo.length] = chop;
+          }
+          const drums = backing[(dub ? groove : 0) + i % groove];
+          out[i] = (drums * .74 + chop * .68) * Math.min(1, (length - i) / (rate * .006));
+        }
+      }
+    }
+    return output;
+  }
+
+  async function decode(name) {
+    const response = await fetch("assets/" + name + ".mp3?v=remix");
+    if (!response.ok) throw new Error("Track unavailable");
+    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+    if (buffer.duration < (name === "rhythm" ? 32 * beatLength : loopLength)) throw new Error("Incomplete track");
+    return buffer;
+  }
+
+  async function selectTrack() {
     if (loading) return;
+    loading = true;
     try {
-      loading = true;
-      context ??= new AudioContext();
-      await context.resume();
-      if (!track) {
-        label("Loading…");
-        const response = await fetch("assets/afterhours.mp3?v=160");
-        if (!response.ok) throw new Error("Track unavailable");
-        track = await context.decodeAudioData(await response.arrayBuffer());
+      if (!original) {
+        original = await decode("afterhours");
         noise = context.createBuffer(1, context.sampleRate * .4, context.sampleRate);
-        waveform();
         const data = noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       }
-      enabled = !enabled;
-      label(enabled ? "Sound on" : "Sound off");
-      sync();
+      if (mix && !rhythm) rhythm = await decode("rhythm");
+      track = mix ? recut(mix === 2) : original;
+      waveform();
+      sync(true);
+    } catch {
+      if (!original) enabled = false;
+      else {
+        mix = 0;
+        track = original;
+        document.querySelector(".cover").dataset.mix = 0;
+        sync(true);
+      }
+    } finally {
+      loading = false;
+      label(original ? undefined : "Retry sound");
+    }
+  }
+
+  function remix() {
+    mix = (mix + 1) % labels.length;
+    if (enabled) {
+      label("Mixing…");
+      selectTrack();
+    }
+    return mix;
+  }
+
+  // Some browsers suspend audio until a user gesture. Keep the reel's
+  // visual clock running until the context can join at the current frame.
+  function unlock(event) {
+    if (event?.target.closest?.(".sound-button")) return;
+    if (enabled && context?.state === "suspended") context.resume().catch(() => {});
+  }
+  function enable() {
+    try {
+      context ??= new AudioContext();
+      context.onstatechange = () => {
+        if (enabled) label();
+        if (context.state === "running" && !source) sync();
+      };
+      enabled = true;
+      label();
+      selectTrack();
     } catch {
       enabled = false;
       label("Retry sound");
-    } finally {
-      loading = false;
     }
+  }
+  buttons.forEach(button => button.onclick = () => {
+    if (!enabled) enable();
+    else if (context.state !== "suspended") {
+      enabled = false;
+      label();
+      return sync();
+    }
+    unlock();
   });
+  document.addEventListener("DOMContentLoaded", enable);
+  for (const event of ["pointerdown", "pointerup", "keydown", "click"]) {
+    document.addEventListener(event, unlock, true);
+  }
   document.addEventListener("pointerover", event => {
     const target = event.target.closest("a,button,h1 i");
     if (!target || target.contains(event.relatedTarget) || player.open) return;
     if (target.matches("h1 i")) chime(Number(target.parentNode.style.getPropertyValue("--i")));
     else effect();
   });
-  return {sync, time, effect, scratch, chime, spectrum};
+  return {sync, time, remix, effect, scratch, chime, spectrum};
 })();

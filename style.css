@@ -62,7 +62,7 @@ h1 i { display: inline-block; font-style: normal }
 }
 h1 > span { display: block; width: max-content; white-space: pre; clip-path: inset(-8% -.15em -8%) }
 h1 span span, h1 > span:last-child::after {
-  display: inline-block; animation: lift .53s var(--ease) backwards; animation-delay: calc(var(--i) * 21ms);
+  display: inline-block; animation: lift .85s var(--ease) backwards; animation-delay: calc(var(--i) * 30ms);
 }
 h1 > span:last-child::after { content: ""; width: .16em; height: .16em; background: var(--orange); margin-left: .052em; --i: 18 }
 @keyframes lift { from { transform: translateY(112%) skewY(8deg) } }
@@ -84,24 +84,22 @@ header .sound-button:hover b { color: var(--ink) }
   header.wrap { padding-block: 14px }
   .hero { padding-block: 2svh }
 }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+::view-transition-new(root) { animation: flip-color .58s var(--ease) both; mix-blend-mode: normal }
+@keyframes flip-color {
+  from { clip-path: circle(0 at var(--center)) }
+  to { clip-path: circle(150vmax at var(--center)) }
+}
 .space { width: min(50%, 78svh); position: absolute; right: -1.7%; aspect-ratio: 1; transition: translate .8s ease-out; animation: arrive 1s var(--ease) }
 .sky { width: 100%; overflow: visible }
-.cat { width: 100%; position: absolute; inset: 0; overflow: visible; cursor: pointer; animation: skate 1.5s ease-in-out infinite }
-.trail { display: none; pointer-events: none }
-.launch .trail { display: block; animation: trail .75s var(--ease) both; filter: brightness(0) }
-.launch .trail + .trail { filter: brightness(0) invert(1); animation-delay: 45ms }
-@keyframes trail {
-  0% { opacity: 0 }
-  30% { opacity: .86; translate: 58px -16px; rotate: 4deg }
-  100% { opacity: 0; translate: 154px 10px; rotate: 15deg }
-}
-.cover { --sun: #ff5420; --sticker: #244ee9; position: relative; background: var(--paper) }
-.cover[data-mix="1"] { background: #c7adff; --sun: #e3ff51; --sticker: #4823ca; --orange: #5536e7 }
-.cover[data-mix="2"] { background: #bde6ff; --sun: #2861ed; --sticker: #cf2812; --orange: #fa390a }
+.cat { width: 78%; position: absolute; top: 10%; left: 11%; height: auto; animation: drift 5s ease-in-out infinite }
+.cover { --sun: #ffda46; --sticker: #bd9cfc; position: relative; background: var(--paper) }
+.cover[data-mix="1"] { background: #c7adff; --sun: #ff5821; --sticker: #e2ff58; --orange: #3b29d5 }
+.cover[data-mix="2"] { background: #a2d9ff; --sun: #2861ed; --sticker: #ff6126; --orange: #e6360a }
 .cover[data-mix="1"] .track svg { color: var(--sticker) }
 .cover[data-mix="1"] :is(#start, .sound-button):hover { background: var(--sticker); border-color: var(--sticker) }
 .sky { position: relative }
-#meter { fill: none; stroke: var(--ink); stroke-width: 3 }
+#meter { fill: none; stroke: var(--orange); stroke-width: 5; stroke-linecap: round }
 .still #meter { display: none }
 .sun { position: absolute; inset: 13%; border-radius: 50%; background: var(--sun); animation: pop .85s var(--ease) both }
 .sun::after {
@@ -110,46 +108,47 @@ header .sound-button:hover b { color: var(--ink) }
   mask-image: linear-gradient(35deg, black 0%, transparent 58%); animation: halftone 6s linear infinite;
 }
 @keyframes halftone { to { background-position: 1.626% 0 } }
+[data-mix="1"] .sun { border-radius: 0; animation: spin 32s linear infinite; inset: 9%;
+  clip-path: polygon(50% 0,57% 16%,69% 4%,69% 21%,85% 15%,79% 31%,96% 31%,84% 43%,100% 50%,84% 57%,96% 69%,79% 69%,85% 85%,69% 79%,69% 96%,57% 84%,50% 100%,43% 84%,31% 96%,31% 79%,15% 85%,21% 69%,4% 69%,16% 57%,0 50%,16% 43%,4% 31%,21% 31%,15% 15%,31% 21%,31% 4%,43% 16%) }
+[data-mix="2"] .sun::after { background: repeating-conic-gradient(var(--paper) 0 25%,transparent 0 50%) 0 0 / 20% 20%; mask: none; rotate: -18deg; animation: checks 4s linear infinite }
+@keyframes checks { to { background-position: 100% 0 } }
 #remix {
-  position: absolute; right: -1%; bottom: 4%; width: 17%; min-width: 48px; aspect-ratio: 1;
-  background: var(--sticker); border-radius: 50%; color: var(--paper);
-  rotate: 8deg; transition: transform .35s var(--ease); animation: pop .64s .77s var(--ease) both;
+  position: absolute; right: 5%; bottom: 10%; width: 19%; min-width: 48px; aspect-ratio: 1;
+  background: var(--sticker); border-radius: 50%; border: clamp(2px,.2vw,4px) solid;
+  box-shadow: .2vw .35vw 0; transition: transform .35s var(--ease); animation: pop .64s .77s var(--ease) both;
 }
 #remix svg { width: 100% }
-#remix text { font: 900 14px Helvetica, sans-serif; transform-origin: center; animation: spin 14s linear infinite }
+#remix text { font: 900 13px Helvetica, sans-serif; transform-origin: center; animation: spin 14s linear infinite }
 #remix:hover { scale: 1.1; rotate: -12deg }
 #remix:active { scale: .91 }
 .spark { position: absolute; z-index: 3; pointer-events: none; aspect-ratio: 1 }
+.orange { fill: var(--orange) }
+.twinkle { animation: sparkle 3s ease-in-out infinite; transform-origin: 0 0 }
+g:nth-child(even) > .twinkle { animation-delay: -1.7s }
+g:nth-child(3n) > .twinkle { animation-delay: -.75s }
+.orbit { stroke-dasharray: 1; animation: draw 1.45s var(--ease) both }
+.satellite { offset-path: ellipse(298px 105px at 300px 313px); offset-anchor: 598px 313px; animation: orbit 13s linear infinite }
+@keyframes orbit { to { offset-distance: 100% } }
+@keyframes draw { from { stroke-dashoffset: 1 } }
+@keyframes sparkle { 50% { scale: .66; rotate: 12deg } }
+@keyframes drift { 0%,100% { transform: translateY(1.8%) rotate(1.5deg) } 50% { transform: translateY(-2%) rotate(-1.5deg) } }
 @keyframes arrive { from { opacity: 0; transform: translateY(36px) } }
-.twinkle { animation: sparkle 1.5s ease-in-out infinite }
-g:nth-child(even) > .twinkle { animation-delay: -.38s; color: var(--sticker) }
-.streak { animation: skate-by .63s linear infinite }
-.streak + .streak { animation-delay: -.33s }
-.shade { transform-origin: 300px 560px; animation: shadow 1.5s ease-in-out infinite }
-.head { transform-origin: 268px 240px; animation: nod .75s ease-in-out infinite }
-.eyes { transform-origin: 231px 148px; animation: blink 3s infinite }
-.tail { transform-origin: 337px 343px; animation: wag 1.5s ease-in-out infinite }
-.far-arm { transform-origin: 355px 249px; animation: reach 1.5s ease-in-out infinite }
-.near-arm { transform-origin: 272px 252px; animation: reach 1.5s -.75s ease-in-out infinite }
-.deck { transform-origin: 300px 490px; transform: rotate(-12deg) }
-.hub { animation: spin .375s linear reverse infinite }
-.jump { transform-origin: 300px 410px }
-.cat .deck { animation: roll 1.5s ease-in-out infinite }
-@keyframes sparkle { 50% { scale: .55; rotate: 25deg } }
-@keyframes skate-by { from { translate: 200px; opacity: 0 } 30%,65% { opacity: 1 } to { translate: -35px; opacity: 0 } }
-@keyframes shadow { 50% { scale: .74 .7 } }
-@keyframes skate { 0%,100% { transform: translateY(1%) rotate(2deg) } 50% { transform: translateY(-3%) rotate(-3deg) } }
-@keyframes nod { 50% { transform: rotate(-6deg) translateY(6px) } }
-@keyframes blink { 0%,79%,86%,100% { scale: 1 } 83% { scale: 1 .05 } }
-@keyframes wag { 50% { rotate: 14deg } }
-@keyframes reach { 50% { rotate: 9deg } }
-@keyframes roll { 50% { rotate: 3deg; translate: 0 8px } }
+.rush { position: absolute; width: 100%; overflow: visible }
+.ribbons { animation: arrive .9s var(--ease) backwards }
+.dash { animation: race 1.8s linear infinite }
+@keyframes race { to { stroke-dashoffset: 108 } }
+.note { animation: groove 2s ease-in-out infinite }
+.note.orange { animation-delay: -.37s }
+@keyframes groove { 50% { transform: translate(8px,-24px) rotate(-15deg) scale(1.16) } }
 @media (hover:hover) {
   h1 i { cursor: crosshair; text-shadow: 0 1.1em var(--orange) }
 }
+@media (max-width:740px) {
+  .ribbons { transform: translateY(-22px) }
+}
 .ticker { background: var(--ink); color: var(--paper); overflow: hidden }
 .track, .track > div, .track span { display: flex; align-items: center }
-.track { width: max-content; animation: ticker 18s linear infinite }
+.track { width: max-content; animation: ticker 32s linear infinite }
 .track > div { min-width: 100vw; justify-content: space-around; height: var(--band) }
 .track span { font: 400 clamp(23px, min(2.36vw, 4.2svh),48px)/1 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em }
 .track svg { width: .85em; margin-inline: 3.4vw; color: var(--orange) }
@@ -327,7 +326,7 @@ dialog button:hover { color: var(--orange) }
 .detail .caption { visibility: hidden }
 .caption {
   width: 43%; position: absolute; left: 5%; color: var(--face); overflow-wrap: anywhere;
-  rotate: var(--tilt); animation: camera 1.875s linear both;
+  rotate: var(--tilt); animation: camera 2.5s linear both;
 }
 .flipped .caption { left: 53% }
 @keyframes camera {
@@ -384,12 +383,12 @@ dialog button:hover { color: var(--orange) }
 [data-art="sound"], [data-art="signal"] { --face: #ffe258 }
 [data-art="sound"] h2 i {
   paint-order: stroke fill; -webkit-text-stroke: .075em var(--ink);
-  animation: pop .36s calc(.1s + var(--i)*.02s) var(--ease) both, dance .75s calc(.62s + var(--i)*.05s) infinite;
+  animation: pop .36s calc(.1s + var(--i)*.02s) var(--ease) both, dance 1s calc(.62s + var(--i)*.05s) infinite;
 }
 @keyframes dance { 25% { translate: 0 -.12em; rotate: -4deg } 60% { translate: 0 .04em } }
 .ending { align-content: center; animation: shutter .48s var(--ease) both; background: #ffe258 }
 .ending > :not(.poster) { position: relative }
-.ending .skater { width: 50cqmin; overflow: visible; animation: pop .6s var(--ease) both, skate 1.5s .6s infinite }
+.ending img { width: 47cqmin; animation: pop .9s var(--ease) both, drift 3s 1s infinite }
 .ending h2 { font-size: min(13cqw,26cqh); margin: .1em 0; text-shadow: .04em .04em var(--paper); animation: lift-in .64s .24s var(--ease) both }
 .ending a { font-size: 4cqmin; font-weight: bold; animation: arrive .55s .68s var(--ease) both; text-decoration: underline }
 @container (aspect-ratio <= 1/1) {

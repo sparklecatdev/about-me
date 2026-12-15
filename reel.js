@@ -56,7 +56,7 @@ function scene(index) {
     }
   } else {
     panel.className = "scene ending";
-    panel.innerHTML = '<svg class="skater" viewBox="0 0 600 600" aria-hidden="true"><use href="#rider"/></svg><h2></h2><a>GitHub ↗</a>';
+    panel.innerHTML = '<img src="assets/images/sparklecat.webp" alt=""><h2></h2><a>GitHub ↗</a>';
     panel.querySelector("h2").textContent = portfolio.name + ".dev";
     link(panel.querySelector("a"), portfolio.github);
   }
@@ -122,7 +122,7 @@ function draw() {
     segment = index;
   }
   const elapsed = position - index * shotLength;
-  for (const animation of tracks) animation.currentTime = elapsed * 1000 * (index ? 1 : 4/shotLength);
+  for (const animation of tracks) animation.currentTime = elapsed * 1000;
   const time = still() ? 1.42 : elapsed;
   if (projects[index-1]) camera(time,projects[index-1]);
   else printFrame.draw(time);
