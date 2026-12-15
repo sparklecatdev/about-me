@@ -21,12 +21,15 @@ function link(element, url) {
 
 function setMotion(off) {
   document.body.classList.toggle("still", off);
+  if (off) {
+    for (const card of cards) card.draw(1.42, true);
+    $(".sun").style.scale = 1;
+  }
   $("#motion").textContent = off ? "Enable motion" : "Pause motion";
   $("#motion").setAttribute("aria-pressed", off);
 }
 motion.onchange = () => setMotion(motion.matches);
 $("#motion").onclick = () => setMotion(!document.body.classList.contains("still"));
-setMotion(motion.matches);
 
 document.title = portfolio.name + " — " + portfolio.headline.replaceAll("\n", " ");
 document.querySelectorAll("[data-text]").forEach(el => el.textContent = portfolio[el.dataset.text]);
@@ -74,30 +77,70 @@ const reveal = new IntersectionObserver(entries => {
 }, {rootMargin: "60px"});
 reveal.observe($(".cover"));
 
+// Feature projects with a stat. Give the last card of any odd row the full width.
+let pendingCard;
 projects.forEach((project, i) => {
-  const card = document.createElement("a");
-  link(card, project.url);
-  card.innerHTML = `<div class="meta"><span></span><span></span></div>
+  const card = document.createElement("article");
+  const info = document.createElement("a");
+  link(info, project.url);
+  info.innerHTML = `<div class="meta"><span></span><span></span></div>
     <h3><span></span><svg class="up-right" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></h3><p></p>`;
-  card.querySelector(".meta span").textContent = "/" + pad(i + 1);
-  card.querySelector(".meta span:last-child").textContent = project.stack;
-  card.querySelector("h3 span").textContent = project.title;
-  card.querySelector("p").textContent = project.description;
+  info.querySelector(".meta span").textContent = "/" + pad(i + 1);
+  info.querySelector(".meta span:last-child").textContent = project.stack;
+  info.querySelector("h3 span").textContent = project.title;
+  info.querySelector("p").textContent = project.description;
+  if (project.metric) {
+    pendingCard?.classList.add("wide");
+    pendingCard = null;
+    card.classList.add("wide","highlight");
+    const stat = document.createElement("div");
+    stat.className = "stat";
+    const value = document.createElement("strong");
+    value.textContent = project.metric;
+    stat.append(value,project.label || "");
+    info.append(stat);
+  } else {
+    pendingCard = pendingCard ? null : card;
+    if (i === projects.length - 1) pendingCard?.classList.add("wide");
+  }
   const art = poster(project);
-  card.prepend(art);
-  let x = 0, y = 0, zoom = 1, dx = 0, dy = 0;
-  card.onpointermove = event => {
-    const rect = art.getBoundingClientRect();
+  const interactive = ["stars","sound"].includes(project.art);
+  const image = document.createElement(interactive ? "button" : "div");
+  image.className = "art";
+  image.append(art);
+  card.append(image,info);
+  let x = 0, y = 0, zoom = 1, dx = 0, dy = 0, launch = -Infinity;
+  if (interactive) {
+    const isStar = project.art === "stars";
+    const tag = document.createElement("span");
+    tag.textContent = isStar ? "Star power" : "Scratch";
+    tag.insertAdjacentHTML("afterbegin", '<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#burst"/></svg>');
+    image.append(tag);
+    image.onclick = () => {
+      if (isStar) music.chime();
+      else music.scratch();
+      if (still()) {
+        image.classList.toggle("turned");
+        card.draw(1.42, true);
+      } else launch = performance.now();
+    };
+  }
+  image.onpointermove = event => {
+    const rect = image.getBoundingClientRect();
     x = 85 * ((event.clientX - rect.left) / rect.width - .5);
     y = 55 * ((event.clientY - rect.top) / rect.height - .5);
   };
-  card.onpointerleave = () => { x = y = 0 };
-  card.draw = (time, still) => {
+  image.onpointerleave = () => { x = y = 0 };
+  card.draw = (time, quiet) => {
     dx += (x - dx) * .12;
     dy += (y - dy) * .12;
-    zoom += ((card.matches(":hover, :focus-visible") ? 1.13 : 1) - zoom) * .13;
-    if (still) art.draw(1.42);
-    else art.draw(time + i * 2, zoom, dx, dy);
+    zoom += ((image.matches(":hover, :focus-visible") ? 1.08 : 1) - zoom) * .13;
+    const progress = Math.min(1, (performance.now() - launch) / 1050);
+    const boost = Math.sin(Math.PI * progress);
+    const spin = project.art === "stars" ? -2*Math.PI*(1-progress)**3 :
+      (1-progress)*Math.sin(progress*6*Math.PI)*1.7;
+    if (quiet) art.draw(1.42, 1, 0, 0, image.classList.contains("turned") ? .5 : 0);
+    else art.draw(time + i * 2, zoom + boost*.16, dx, dy, spin, boost);
   };
   new ResizeObserver(() => card.draw(1.42, true)).observe(art);
   $(".projects").append(card);
@@ -154,25 +197,51 @@ function ripple() {
 }
 
 $("#remix").onclick = () => {
-  cover.dataset.mix = ((Number(cover.dataset.mix) || 0) + 1) % 3;
+  const swap = () => cover.dataset.mix = ((Number(cover.dataset.mix) || 0) + 1) % 3;
+  const rect = $(".space").getBoundingClientRect();
+  if (!still() && document.startViewTransition) {
+    document.documentElement.style.setProperty("--center", (rect.left + rect.width/2) + "px " + (rect.top + rect.height/2) + "px");
+    document.startViewTransition(swap);
+  } else swap();
   music.scratch();
   if (still()) return;
   ripple();
   $(".cat").animate([{scale: ".72", rotate: "-30deg"}, {scale: "1.09", rotate: "6deg"}, {scale: "1", rotate: "0deg"}],
     {duration: 640, easing: "cubic-bezier(.2,.7,.22,1)"});
-  const rect = $(".space").getBoundingClientRect();
   for (let i = 0; i < 36; i++) {
     spark(rect.left + rect.width / 2, rect.top + scrollY + rect.height / 2,
       rect.width * (.36 + Math.random() * .45), 14 + Math.random() * 36, i * Math.PI / 18);
   }
 };
 
-const cards = Array.from(document.querySelectorAll(".projects a"));
+// Mirror the low and high frequencies around the sun.
+const meter = $("#meter");
+const rays = Array.from({length: 104}, (_,i) => {
+  const angle = i * Math.PI / 52;
+  return [Math.sin(angle),Math.cos(angle),Math.round(1 + 120 * ((i%52)/52)**2)];
+});
+function drawMeter() {
+  const bins = music.spectrum();
+  if (!bins) {
+    meter.removeAttribute("d");
+    return;
+  }
+  let path = "";
+  for (const [x,y,bin] of rays) {
+    const r = 233 + 68 * (bins[bin]/255)**3;
+    path += "M" + Math.round(300+x*230) + " " + Math.round(300+y*230) +
+      "L" + Math.round(300+x*r) + " " + Math.round(300+y*r);
+  }
+  meter.setAttribute("d",path);
+}
+
+const cards = Array.from(document.querySelectorAll(".projects article"));
 function galleryFrame(ms) {
   requestAnimationFrame(galleryFrame);
   if (player.open || document.body.classList.contains("still")) return;
   const time = music.time(false) ?? ms / 1000;
   if (cover.classList.contains("visible")) {
+    drawMeter();
     const pulse = time * 2;
     sun.style.scale = 1 + .06 * Math.exp(-6 * (pulse % 1));
     if (Math.floor(pulse) !== beat) {
@@ -184,4 +253,5 @@ function galleryFrame(ms) {
     if (card.classList.contains("visible")) card.draw(time, false);
   }
 }
-requestAnimationFrame(galleryFrame);
+setMotion(motion.matches);
+document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(galleryFrame));

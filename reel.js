@@ -18,29 +18,32 @@ function scene(index) {
   printFrame = null;
   $(".chapter").textContent = project ? pad(index) + "  /  " + project.title : (index ? "Credits" : portfolio.name + ".dev");
   if (project) {
-    panel.className = "scene feature tone-" + (index % 4) + (index % 2 ? "" : " flipped");
+    panel.className = "scene feature" + (index % 2 ? "" : " flipped");
+    panel.dataset.art = project.art;
     panel.innerHTML = '<div class="caption"><div class="credit"></div><h2></h2><p></p></div>';
-    panel.querySelector(".credit").textContent = pad(index) + " / " + project.stack;
-    panel.dataset.number = pad(index);
-    const heading = panel.querySelector("h2");
-    project.title.split(/\s+/).forEach((word, i) => {
+    const caption = panel.querySelector(".caption");
+    caption.querySelector(".credit").textContent = pad(index) + " / " + project.stack;
+    const heading = caption.querySelector("h2");
+    heading.setAttribute("aria-label", project.title);
+    let letter = 0;
+    for (const word of project.metric ? [project.title] : project.title.split(/\s+/)) {
       const part = document.createElement("span");
-      part.textContent = word;
-      part.style.setProperty("--i", i);
-      heading.append(part, " ");
-    });
-    panel.querySelector("p").textContent = project.description;
-    printFrame = poster(project);
-    panel.append(printFrame);
-    const strip = document.createElement("div");
-    strip.className = "film";
-    strip.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 14; i++) {
-      const label = document.createElement("span");
-      label.textContent = pad(index) + "  ✳  " + project.title;
-      strip.append(label);
+      part.setAttribute("aria-hidden", "true");
+      for (const char of word) {
+        const glyph = document.createElement("i");
+        glyph.textContent = char === " " ? "\u00a0" : char;
+        glyph.style.setProperty("--i", Math.min(letter++, 18));
+        part.append(glyph);
+      }
+      heading.append(part);
     }
-    panel.append(strip);
+    const tag = caption.querySelector("p");
+    tag.textContent = (project.metric && project.label) || project.cut || project.description;
+    if (project.metric) {
+      const score = document.createElement("strong");
+      score.textContent = project.metric;
+      tag.before(score);
+    }
   } else if (!index) {
     panel.className = "scene opening";
     panel.innerHTML = '<div class="echo" aria-hidden="true"><b></b><b></b><b></b></div>' +
@@ -57,6 +60,8 @@ function scene(index) {
     panel.querySelector("h2").textContent = portfolio.name + ".dev";
     link(panel.querySelector("a"), portfolio.github);
   }
+  printFrame = poster(project || {art: index ? "outro" : "intro"});
+  panel.prepend(printFrame);
   if (index <= projects.length) {
     const wipe = document.createElement("div");
     wipe.className = "wipe";
@@ -83,15 +88,39 @@ function fitScene() {
   if (!heading) return;
   heading.style.fontSize = "";
   const width = screenArea.clientWidth, height = screenArea.clientHeight;
-  const limit = caption ? height * (width > height ? .79 : .47) : height * .85;
+  const limit = caption ? height * (width > height ? .77 : .415) : height * .85;
   const block = caption || heading;
   block.style.scale = "";
+  const score = caption?.querySelector("strong");
+  if (score) {
+    score.style.fontSize = "";
+    if (score.scrollWidth > score.clientWidth) {
+      score.style.fontSize = parseFloat(getComputedStyle(score).fontSize) * score.clientWidth / score.scrollWidth + "px";
+    }
+  }
   let size = parseFloat(getComputedStyle(heading).fontSize);
-  for (let i = 0; i < 6 && block.offsetHeight > limit; i++) {
+  for (let i = 0; i < 12 && (block.offsetHeight > limit || (caption && Array.from(heading.children).some(line => line.offsetHeight > size*1.2))); i++) {
     size *= .9;
     heading.style.fontSize = size + "px";
   }
   if (block.offsetHeight > limit) block.style.scale = limit / block.offsetHeight;
+}
+
+// Sweep out of a close-up on the first beat. The frame fills the screen
+// throughout the move so the background continues behind the type.
+function camera(t,project) {
+  const w = screenArea.clientWidth, h = screenArea.clientHeight;
+  const portrait = w <= h;
+  const size = Math.min(w * (portrait ? .93 : .48), h * (portrait ? .48 : .91));
+  const hit = Math.exp(-((t*2)%1)*7);
+  const cut = Math.max(0,1-t/.82)**3;
+  const exit = Math.max(0,(t-3.47)/.53)**3;
+  const turn = Math.sin(t*Math.PI);
+  const zoom = size / Math.min(w,h) * (1 + hit*.065 + turn*.034 + cut*2.25 + exit*1.7);
+  const unit = Math.min(w,h)*zoom/600;
+  const offset = (1-cut)*(1-exit)*.25/unit;
+  const spin = project.art === "stars" ? cut*2.5+exit*3 : -cut*5;
+  printFrame.draw(t,zoom,portrait?0:w*offset*(segment%2?1:-1),portrait?-h*offset:0,spin,cut+exit);
 }
 
 let position = 0, segment = -1, tracks = [], playing = false, frame, origin;
@@ -103,11 +132,9 @@ function draw() {
   }
   const elapsed = position - index * 4;
   for (const animation of tracks) animation.currentTime = elapsed * 1000;
-  if (printFrame) {
-    const punch = Math.exp(-((elapsed * 2) % 1) * 6);
-    if (still()) printFrame.draw(1.42);
-    else printFrame.draw(elapsed, 1 + punch * .065 + .08 * Math.sin(elapsed * Math.PI));
-  }
+  const time = still() ? 1.42 : elapsed;
+  if (projects[index-1]) camera(time,projects[index-1]);
+  else printFrame.draw(time);
   scrub.style.setProperty("--at", (position / duration * 100) + "%");
   seek.value = position;
   $("time").textContent = stamp(position);
@@ -119,8 +146,12 @@ new ResizeObserver(() => {
   if (!playing) draw();
 }).observe(screenArea);
 function tick() {
+  const previous = position;
   position = Math.min(duration, music.time(true) ?? (performance.now() - origin) / 1000);
   draw();
+  const crossed = cue => previous < segment * 4 + cue && position >= segment * 4 + cue;
+  if (projects[segment-1]?.metric && crossed(1.45)) music.chime();
+  if (segment <= projects.length && crossed(3.78)) music.effect(true);
   if (position >= duration) play(false);
   else {
     origin = performance.now() - position * 1000;

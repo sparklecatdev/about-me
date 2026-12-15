@@ -79,8 +79,12 @@
         <option value="paper">Paper fan</option>
         <option value="keys">Keyboard</option>
         <option value="signal">Wireframe globe</option>
+        <option value="stars">Shooting stars</option>
       </select></label>
       <label class="full">Short description<textarea name="description" required rows="2"></textarea></label>
+      <label class="full">Reel caption (optional, replaced by a featured stat)<input name="cut" maxlength="80"></label>
+      <label>Featured stat (optional)<input name="metric" maxlength="9" placeholder="50K+"></label>
+      <label>Stat label<input name="label" maxlength="42" placeholder="Combined downloads"></label>
     </fieldset>
   </template>
   <script>
@@ -137,6 +141,7 @@
       for (const field of group.elements) {
         if (!field.name) continue;
         data[field.name] = field.value.trim();
+        if (!data[field.name] && ["metric", "label", "cut"].includes(field.name)) delete data[field.name];
         field.setCustomValidity(field.required && !data[field.name] ? "Enter some text." : "");
       }
       return data;

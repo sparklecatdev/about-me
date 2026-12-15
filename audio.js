@@ -3,6 +3,7 @@
 const music = (() => {
   const buttons = document.querySelectorAll(".sound-button");
   let context, master, track, source, start, cycle, noise;
+  let analyser, bins;
   let enabled = false, loading = false;
   function sync() {
     if (!context) return;
@@ -16,7 +17,14 @@ const music = (() => {
     master = context.createGain();
     master.gain.value = 0;
     master.gain.linearRampToValueAtTime(.65, now + .045);
-    master.connect(context.destination);
+    if (!analyser) {
+      analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = .68;
+      bins = new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(context.destination);
+    }
+    master.connect(analyser);
     source = context.createBufferSource();
     source.buffer = track;
     source.loop = true;
@@ -26,6 +34,11 @@ const music = (() => {
     start = now - offset;
     cycle = player.open;
     source.start(now, offset % 32);
+  }
+  function spectrum() {
+    if (!source) return null;
+    analyser.getByteFrequencyData(bins);
+    return bins;
   }
   function time(inReel) {
     return source && cycle === inReel && context.state === "running" ? context.currentTime - start : null;
@@ -52,6 +65,31 @@ const music = (() => {
     clip.connect(filter).connect(volume).connect(context.destination);
     clip.start();
     clip.stop(now + (sweep ? .36 : .05));
+  }
+
+  // The headline plays a C major pentatonic scale over the backing track.
+  let lastNote = -1;
+  function chime(index) {
+    if (!source || !enabled) return;
+    const now = context.currentTime;
+    if (now - lastNote < (index == null ? .25 : .045)) return;
+    lastNote = now;
+    const scale = [0,2,4,7,9,12,14,16,19];
+    const notes = index == null ? [0,4,7,12,16,19] : [scale[index % scale.length]];
+    notes.forEach((key, i) => {
+      const at = now + i * .074;
+      for (const harmonic of [1, 2.01]) {
+        const tone = context.createOscillator();
+        tone.frequency.value = 261.63 * 2 ** (key / 12) * harmonic;
+        const amp = context.createGain();
+        amp.gain.setValueAtTime(0, at);
+        amp.gain.linearRampToValueAtTime(harmonic === 1 ? .125 : .032, at + .005);
+        amp.gain.exponentialRampToValueAtTime(.0001, at + .69 / harmonic);
+        tone.connect(amp).connect(master);
+        tone.start(at);
+        tone.stop(at + .7);
+      }
+    });
   }
 
   // Scrub back and forth over a beat of the actual record.
@@ -137,7 +175,9 @@ const music = (() => {
   });
   document.addEventListener("pointerover", event => {
     const target = event.target.closest("a,button,h1 i");
-    if (target && !target.contains(event.relatedTarget) && !player.open) effect();
+    if (!target || target.contains(event.relatedTarget) || player.open) return;
+    if (target.matches("h1 i")) chime(Number(target.parentNode.style.getPropertyValue("--i")));
+    else effect();
   });
-  return {sync, time, effect, scratch};
+  return {sync, time, effect, scratch, chime, spectrum};
 })();

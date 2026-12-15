@@ -43,20 +43,41 @@
         <h1></h1>
         <div class="actions">
           <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg>Play showreel <span class="runtime"></span></button>
-          <a href="#projects">View work <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="#projects">Explore work <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
       <div class="space">
+        <svg class="rush" aria-hidden="true" viewBox="0 0 600 600">
+          <defs>
+            <path id="stripe" pathLength="1000" d="M1040 250C717 279 507 81 274 274C56 454 467 683 805 376"/>
+            <path id="note" d="M0 0v-42l32-6v39c0 14-25 16-22 3 1-6 11-10 17-8v-22L5-32V0C5 15-20 16-17 4-16-2-6-6 0-5z"/>
+          </defs>
+          <g class="ribbons" fill="none">
+            <use href="#stripe" stroke="currentColor" stroke-width="119"/>
+            <use href="#stripe" stroke="var(--orange)" stroke-width="112"/>
+            <use href="#stripe" stroke="currentColor" stroke-width="63"/>
+            <use href="#stripe" stroke="var(--sun)" stroke-width="57"/>
+            <use href="#stripe" stroke="currentColor" stroke-width="35"/>
+            <use href="#stripe" stroke="var(--paper)" stroke-width="29"/>
+            <use href="#stripe" stroke="currentColor" stroke-width="15"/>
+            <use href="#stripe" stroke="var(--sticker)" stroke-width="10"/>
+            <use class="dash" href="#stripe" stroke="currentColor" stroke-width="11" stroke-dasharray="4 5"/>
+          </g>
+          <g transform="translate(515 126) rotate(21) scale(.72)"><use class="note" href="#note"/></g>
+          <g transform="translate(568 87) rotate(-8) scale(.4)"><use class="note orange" href="#note"/></g>
+          <g transform="translate(149 553) rotate(-20) scale(.55)"><use class="note" href="#note"/></g>
+        </svg>
         <div class="sun"></div>
         <svg class="sky" aria-hidden="true" viewBox="0 0 600 600">
+          <path id="meter"/>
           <g transform="rotate(-29 300 313)" fill="none" stroke="currentColor" stroke-width="1.6">
             <ellipse class="orbit" cx="300" cy="313" rx="298" ry="105" pathLength="1"/>
             <g class="satellite"><circle fill="var(--orange)" stroke="none" cx="598" cy="313" r="8"/></g>
           </g>
           <g transform="translate(145 130) scale(.82)"><use class="twinkle" href="#shine"/></g>
           <g transform="translate(210 82) scale(.39)"><use class="twinkle orange" href="#shine"/></g>
-          <g transform="translate(554 378) scale(.55)"><use class="twinkle" href="#shine"/></g>
-          <g transform="translate(388 520) scale(.43)"><use class="twinkle orange" href="#shine"/></g>
+          <g transform="translate(575 328) scale(.55)"><use class="twinkle" href="#shine"/></g>
+          <g transform="translate(415 554) scale(.43)"><use class="twinkle orange" href="#shine"/></g>
           <g transform="translate(73 512) scale(.35)"><use class="twinkle" href="#shine"/></g>
         </svg>
         <img fetchpriority="high" class="cat" src="assets/images/sparklecat.webp" width="1254" height="1254" alt="">

@@ -9,7 +9,7 @@ function poster(project) {
   const lemon = "#ffe258", lilac = "#b99bfc", blue = "#283ec8";
   const {PI, sin, cos, exp} = Math;
   const turn = 2 * PI;
-  let t, beat, hit, w, h;
+  let t, beat, hit, w, h, spin, speed;
 
   function paint(fill, stroke, weight) {
     if (fill) { c.fillStyle = fill; c.fill() }
@@ -61,7 +61,7 @@ function poster(project) {
     disk(60,-32,214,lemon);
     for (let i=0; i<10; i++) box(-180,-25+i*20,475,2+i*1.53,orange);
     // A vanishing point just behind the window.
-    for (let j=0; j<9; j++) {
+    for (let j=0; j<Math.ceil(Math.sqrt(h/590)*9)+1; j++) {
       const u=(j+t%1)/9;
       const a=45+u*u*590, b=45+(u+1/9)**2*590;
       for (let k=-12+j%2; k<12; k+=2) {
@@ -122,7 +122,7 @@ function poster(project) {
       for(let x=-w;x<=w;x+=5) coords.push(x,120*sin(x*.02-t*6+j*.4)*cos(x*.004+t));
       path(coords,lemon,3);
     }
-    place(-26,0,t*3.5,1+hit*.065,()=>{
+    place(-26,0,t*3.5+spin,1+hit*.065,()=>{
       disk(0,0,230,ink,cream,5);
       for (let i=0;i<18;i++) disk(0,0,106+i*6.5,null,i%3?"#353238":"#5e5964",2);
       for (let i=0;i<2;i++) {
@@ -179,8 +179,8 @@ function poster(project) {
   function keys() {
     field(ink);
     place(0,0,-.21+.045*cos(t*PI),.97+.035*hit,()=>{
-      for(let row=-3;row<=3;row++) {
-        for(let col=-5;col<=5;col++) {
+      for(let row=-4;row<=4;row++) {
+        for(let col=-6;col<=6;col++) {
           const center = !row && Math.abs(col)<=1;
           const age = (beat-col+5)%3;
           const down = center ? exp(-age*6) : exp(-((beat+col*.57+row+20)%4)*7);
@@ -188,7 +188,7 @@ function poster(project) {
           const face=center?[orange,lemon,lilac][col+1]:cream;
           box(x-76,y-73,152,161-down*27,center?face:"#928779",23,ink,6);
           box(x-75,y-74,150,133,face,21,ink,6);
-          const k=center?["kh","zh","ng"][col+1]:String.fromCharCode(65+(row*11+col+52)%26);
+          const k=center?["kh","zh","ng"][col+1]:String.fromCharCode(65+(row*11+col+78)%26);
           print(k,x,y-5,center?78:55,ink);
           if(center && age<.76) {
             for(let j=0;j<7;j++) {
@@ -232,9 +232,135 @@ function poster(project) {
     star(-236,200,32,cream,-t);
   }
 
-  const prints={terminal,type,sound,paper,keys,signal};
+  // A rounded five-point star, printed in layers for a thick enamel edge.
+  const enamel = new Path2D();
+  for (let i=0; i<10; i++) {
+    const a=i*PI/5-PI/2, r=i%2 ? 113 : 223;
+    const corner=i%2 ? 14 : 30;
+    const x=r*cos(a), y=r*sin(a);
+    const side=i%2 ? 223 : 113;
+    const point=sign=>[x+(side*cos(a+sign*PI/5)-x)*corner/145,
+      y+(side*sin(a+sign*PI/5)-y)*corner/145];
+    if (!i) enamel.moveTo(...point(-1));
+    else enamel.lineTo(...point(-1));
+    enamel.quadraticCurveTo(x,y,...point(1));
+  }
+  enamel.closePath();
+
+  function charm(x,y,angle,size,face,edge,blink) {
+    place(x,y,angle,size,()=>{
+      c.strokeStyle=ink;
+      c.lineWidth=8;
+      for (let j=6;j>=0;j--) {
+        c.save();
+        c.translate(-2*j,4*j);
+        c.fillStyle=j?edge:face;
+        if (j===6 || !j) c.stroke(enamel);
+        c.fill(enamel);
+        c.restore();
+      }
+      c.stroke(enamel);
+      c.save();
+      c.clip(enamel);
+      for (let row=0;row<13;row++) {
+        for (let i=-10;i<=10;i++) disk(15*i+(row%2)*7,80+row*11-5*i,1+row*.35,edge);
+      }
+      c.restore();
+      path([-53,-84,-13,-167],cream,10);
+      disk(-61,-65,6,cream);
+      const gaze=5*sin(t*2);
+      for (const d of [-1,1]) {
+        oval(d*73,33,19,10,edge);
+        place(d*39,-6,-.04,1,()=>{
+          c.scale(1,blink);
+          oval(gaze,0,17,40,ink);
+          star(gaze-3,-14,10,cream,t*.4);
+        });
+      }
+      c.beginPath();
+      c.moveTo(-22,43);
+      c.bezierCurveTo(-13,68,13,68,22,43);
+      paint(null,ink,7);
+    });
+  }
+
+  function stars() {
+    field("#201543");
+    c.lineCap="round";
+    for (let j=0;j<126;j++) {
+      const a=j*2.4+.055*t;
+      const f=(j*.319+t*(.14+.025*(j%4)))%1;
+      const r=85+f*f*650;
+      const len=(8+hit*11+speed*132)*f*f;
+      const color=[lilac,"#60488e",cream,"#8b62d6"][j%4];
+      path([cos(a)*r,sin(a)*r,cos(a)*(r+len),sin(a)*(r+len)],color,1+j%4);
+      if (j%9===0) star(cos(a)*r,sin(a)*r,6+11*f,color,t);
+    }
+    for (let i=0;i<4;i++) oval(0,0,330+i*36,102+i*17,null,"#916bd5",1.6,-.55);
+    const lift=17*sin(t*PI);
+    place(0,lift,-.42,1,()=>{
+      for (let i=0; i<6; i++) {
+        c.beginPath();
+        const y=(i-2.5)*32;
+        c.moveTo(0,y);
+        c.bezierCurveTo(-300,y-172+lift,-356,y+128-lift,-730,y-45);
+        c.lineTo(-2*w-730,y-45-w);
+        paint(null,[ink,orange,lemon,cream,lilac,ink][i],i===0||i===5?6:35);
+      }
+    });
+    const blink=1-.94*exp(-(((t%3)-2.5)**2)*190);
+    charm(0,lift-14,.18+.14*sin(PI*t/2)+spin,1.03+hit*.046,lemon,"#ff8c2c",blink);
+    for (let i=0;i<2;i++) {
+      const a=t*PI*.5+i*PI;
+      const x=cos(a)*325, y=sin(a)*223;
+      const size=.32+sin(a)*.075;
+      charm(x,y,.42*cos(a)-.26,size,i?lilac:cream,i?"#8764ee":"#ff6845",1);
+    }
+    star(178,-155,52+hit*35,cream,.12*t);
+    star(-157,175,35+hit*18,cream,-t*.25);
+    star(229,126,43+hit*17,lemon,.1*t,6);
+  }
+
+  // Fly through a spiral of screen-printed checks into the title and credits.
+  function tunnel() {
+    const end=project.art==="outro";
+    const radius=Math.hypot(w,h);
+    field(end ? lemon : orange);
+    const phase=(t*1.5)%2;
+    const gap=turn/28;
+    for (let row=-2;row<11;row++) {
+      const a=radius*((row+phase)/11)**2;
+      const b=radius*((row+phase+1)/11)**2;
+      if (b<a) continue;
+      const start=t*.54+row%2*gap+a/radius;
+      for (let col=0; col<28; col+=2) {
+        const angle=start+col*gap, next=angle+(b-a)/radius;
+        c.beginPath();
+        c.arc(0,0,a,angle,angle+gap);
+        c.arc(0,0,b,next+gap,next,true);
+        paint(end ? "#ffc437" : "#ec3812");
+      }
+    }
+    for (let i=0;i<24;i++) {
+      const u=(i*.618+t*.34)%1;
+      const a=i*2.4+t*.35;
+      const r=(.22+.78*u*u)*radius;
+      const x=cos(a)*r, y=sin(a)*r;
+      if (Math.abs(x)<w*.72 && Math.abs(y)<h*.8) continue;
+      const color=[ink,cream,end?orange:lemon][i%3];
+      star(x,y,(14+hit*16+26*u)*sin(u*PI),color,t+i,i%2?4:7);
+    }
+    if (!end) {
+      const u=(t-1.85)/.65;
+      if (u>0 && u<1) {
+        for (let i=0;i<4;i++) disk(0,0,radius*u*2-i*46,null,[ink,lilac,lemon,cream][i],49);
+      }
+    }
+  }
+
+  const prints={terminal,type,sound,paper,keys,signal,stars,intro:tunnel,outro:tunnel};
   const render=Object.hasOwn(prints,project.art)?prints[project.art]:type;
-  canvas.draw = (seconds,zoom=1,panX=0,panY=0) => {
+  canvas.draw = (seconds,zoom=1,panX=0,panY=0,twist=0,boost=0) => {
     const dpr=Math.min(devicePixelRatio, 2, 1450/canvas.clientWidth);
     const width=Math.round(canvas.clientWidth*dpr), height=Math.round(canvas.clientHeight*dpr);
     if (!width || !height) return;
@@ -250,6 +376,8 @@ function poster(project) {
     c.textBaseline="middle";
     c.lineJoin="round";
     t=seconds;
+    spin=twist;
+    speed=boost;
     beat=t*2;
     hit=exp(-(beat%1)*7);
     render();
