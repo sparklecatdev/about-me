@@ -182,7 +182,7 @@ function poster(project) {
       for(let row=-4;row<=4;row++) {
         for(let col=-6;col<=6;col++) {
           const center = !row && Math.abs(col)<=1;
-          const age = (beat-col+5)%3;
+          const age = (beat-col+6)%3;
           const down = center ? exp(-age*6) : exp(-((beat+col*.57+row+20)%4)*7);
           const x=col*159+(row%2)*67, y=row*155+down*27;
           const face=center?[orange,lemon,lilac][col+1]:cream;
@@ -286,7 +286,6 @@ function poster(project) {
 
   function stars() {
     field("#201543");
-    c.lineCap="round";
     for (let j=0;j<126;j++) {
       const a=j*2.4+.055*t;
       const f=(j*.319+t*(.14+.025*(j%4)))%1;
@@ -351,16 +350,158 @@ function poster(project) {
       star(x,y,(14+hit*16+26*u)*sin(u*PI),color,t+i,i%2?4:7);
     }
     if (!end) {
-      const u=(t-1.85)/.65;
+      const u=(t-1.38)/.49;
       if (u>0 && u<1) {
         for (let i=0;i<4;i++) disk(0,0,radius*u*2-i*46,null,[ink,lilac,lemon,cream][i],49);
       }
     }
   }
 
+  // Inserts are timed in beats from the cut. Match the artwork chosen in
+  // the editor, including when a project is reordered or renamed.
+  function jackpot(b) {
+    field(ink);
+    const radius=Math.hypot(w,h);
+    for(let i=0;i<70;i++) {
+      const angle=i*2.4+b*.18;
+      const u=(i*.739+b*.55)%1;
+      const r=radius*u*u;
+      star(r*cos(angle),r*sin(angle),u*(19+i%6*8),[cream,lilac,lemon][i%3],angle+b);
+    }
+    const word=project.metric || project.title.toUpperCase();
+    place(0,0,-.12+.06*sin(b*PI),1+hit*.12,()=>{
+      c.font="380px Anton, Impact, sans-serif";
+      const width=c.measureText(word).width;
+      const scale=Math.min(w*1.48/width,1.06);
+      c.transform(scale,0,-.17*scale,scale,0,0);
+      for(let i=11;i>=0;i--) {
+        const z=1+i*.26+exp(-b*6)*.6;
+        c.save();
+        c.scale(z,z);
+        c.strokeStyle=[orange,lilac,cream][i%3];
+        c.lineWidth=i?2:15;
+        c.strokeText(word,0,0);
+        c.fillStyle=i?ink:lemon;
+        c.fillText(word,0,0);
+        c.restore();
+      }
+    });
+  }
+
+  function consolePrint(b) {
+    field("#06180e");
+    const green="#8cff8b";
+    const command=project.title.toLowerCase().replace(/\s+/g,"-");
+    const size=Math.min(165,w*2.55/(command.length+3));
+    const line=command.slice(0,Math.floor(b*command.length));
+    const text="$ "+line;
+    place(0,0,0,1+.02*b,()=>{
+      c.textAlign="left";
+      const x=-size*.305*(command.length+3);
+      for(let j=-4;j<=4;j++) {
+        const y=j*size*1.14;
+        if (!j) continue;
+        print(j%2?command:project.stack,x,y,size*.96,"#17492e","monospace");
+      }
+      for(const [dx,color] of [[-5,"#0067db"],[5,"#ee3a21"],[0,green]]) {
+        print(text,x+dx,0,size,color,"monospace");
+      }
+      if(b<1 || b%1<.55) box(x+c.measureText(text).width+5,-size*.49,size*.51,size*.97,green);
+    });
+    // Displace individual scan lines of the live framebuffer.
+    c.save();
+    c.resetTransform();
+    for(let j=0;j<9;j++) {
+      const y=Math.floor((.5+.5*sin(j*13+Math.floor(b*18)))*canvas.height);
+      const dy=Math.min(canvas.height-y,2+j*3);
+      if(dy) c.drawImage(canvas,0,y,canvas.width,dy,Math.round(65*hit*cos(j)),y,canvas.width,dy);
+    }
+    c.fillStyle="#00120550";
+    for(let y=0;y<canvas.height;y+=4) c.fillRect(0,y,canvas.width,2);
+    c.restore();
+  }
+
+  function cylinder(b) {
+    field(lilac);
+    const words=project.title.toUpperCase().split(/\s+/);
+    const radius=h*.91;
+    const pitch=PI/8;
+    const travel=b+1-exp(-b*5);
+    place(0,0,-.12+.1*cos(b*PI),1.03,()=>{
+      for(let i=-4;i<10;i++) {
+        const a=(i-travel)*pitch;
+        if(Math.abs(a)>PI/2) continue;
+        const depth=cos(a);
+        const word=words[(i+words.length*4)%words.length];
+        const size=radius*pitch*1.1;
+        c.font=size+"px Anton, Impact, sans-serif";
+        const sx=(.55+.45*depth)*w*1.78/c.measureText(word).width;
+        c.save();
+        c.translate(0,sin(a)*radius);
+        c.scale(sx,depth);
+        c.fillStyle=Math.abs(a)<pitch*.5?cream:ink;
+        c.fillText(word,0,0);
+        c.restore();
+      }
+    });
+  }
+
+  function scribble(b) {
+    field(cream);
+    const word=project.title.toUpperCase();
+    place(0,0,-.09+.02*b,1,()=>{
+      for(let y=-h*1.5;y<h*1.5;y+=32) box(-2*w,y,4*w,1.8,"#8fb2ef");
+      box(-w*.78,-2*h,3,4*h,orange);
+      const size=Math.min(308,w*3.8/word.length);
+      print(word,0,0,size,blue);
+      const extent=Math.min(.84*w,c.measureText(word).width*.59);
+      const coords=[];
+      for(let i=0;i<=260*Math.min(1,b*.68);i++) {
+        const a=i/260*turn*1.18-PI*.4;
+        coords.push(extent*cos(a)*(1-i*.00026),size*.63*sin(a)+5*sin(9*a));
+      }
+      if(coords.length>2) path(coords,orange,10);
+      if(b>1.5) {
+        const x=extent*.72;
+        for(let i=0;i<2;i++) {
+          const y=size*.47+i*19;
+          path([-x,y+18,-x+2*x*Math.min(1,Math.max(0,(b-1.5-i*.36)*2.8)),y],ink,9);
+        }
+      }
+    });
+  }
+
+  function keyHits(b) {
+    const col=Math.floor(b)-1;
+    const scale=3.5+hit*.46;
+    const a=-.21+.045*cos(t*PI);
+    place(-col*159*scale*cos(a),-col*159*scale*sin(a),0,scale,keys);
+  }
+
+  function waves(b) {
+    field(ink);
+    const depth=54;
+    for(let i=0;i<depth;i++) {
+      const z=(i+b%1)/depth;
+      const y=(z-.42)*h*1.55;
+      const coords=[-w,h];
+      for(let j=-100;j<=100;j++) {
+        const x=j*.01;
+        const phase=x*12-z*6+b*2;
+        const amp=exp(-4*x*x)*(.51+hit*.17)*h;
+        const wave=sin(phase)*cos(phase*.63+z*3)+sin(x*8+z*9-b*3)*.28;
+        coords.push(x*w,y-amp*wave);
+      }
+      coords.push(w,h);
+      path(coords,i%9 ? cream : orange,i%9 ? 1.7 : 4,ink);
+    }
+  }
+
+  const inserts={stars:jackpot,terminal:consolePrint,type:cylinder,paper:scribble,keys:keyHits,sound:waves};
   const prints={terminal,type,sound,paper,keys,signal,stars,intro:tunnel,outro:tunnel};
   const render=Object.hasOwn(prints,project.art)?prints[project.art]:type;
-  canvas.draw = (seconds,zoom=1,panX=0,panY=0,twist=0,boost=0) => {
+  const insert=Object.hasOwn(inserts,project.art)?inserts[project.art]:cylinder;
+  canvas.draw = (seconds,zoom=1,panX=0,panY=0,twist=0,boost=0,detail=null) => {
     const dpr=Math.min(devicePixelRatio, 2, 1450/canvas.clientWidth);
     const width=Math.round(canvas.clientWidth*dpr), height=Math.round(canvas.clientHeight*dpr);
     if (!width || !height) return;
@@ -372,15 +513,17 @@ function poster(project) {
     w=width/unit*.5+Math.abs(panX)+2;
     h=height/unit*.5+Math.abs(panY)+2;
     c.setTransform(unit,0,0,unit,width*.5+panX*unit,height*.5+panY*unit);
+    c.lineCap="round";
     c.textAlign="center";
     c.textBaseline="middle";
     c.lineJoin="round";
     t=seconds;
     spin=twist;
     speed=boost;
-    beat=t*2;
+    beat=t/beatLength;
     hit=exp(-(beat%1)*7);
-    render();
+    if (detail===null) render();
+    else insert(detail);
   };
   return canvas;
 }

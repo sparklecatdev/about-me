@@ -2,7 +2,7 @@ const player = $("dialog");
 const screenArea = $("#screen");
 const seek = $(".controls input");
 const toggle = $("#toggle");
-const duration = 4 * (projects.length + 2);
+const duration = shotLength * (projects.length + 2);
 const stamp = seconds => pad(Math.floor(seconds / 60)) + ":" + pad(Math.floor(seconds % 60));
 seek.max = duration;
 document.querySelectorAll(".runtime").forEach(el => el.textContent = stamp(duration));
@@ -56,23 +56,12 @@ function scene(index) {
     }
   } else {
     panel.className = "scene ending";
-    panel.innerHTML = '<img src="assets/images/sparklecat.webp" alt=""><h2></h2><a>GitHub ↗</a>';
+    panel.innerHTML = '<svg class="skater" viewBox="0 0 600 600" aria-hidden="true"><use href="#rider"/></svg><h2></h2><a>GitHub ↗</a>';
     panel.querySelector("h2").textContent = portfolio.name + ".dev";
     link(panel.querySelector("a"), portfolio.github);
   }
   printFrame = poster(project || {art: index ? "outro" : "intro"});
   panel.prepend(printFrame);
-  if (index <= projects.length) {
-    const wipe = document.createElement("div");
-    wipe.className = "wipe";
-    wipe.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 7; i++) {
-      const blade = document.createElement("i");
-      blade.style.setProperty("--i", i);
-      wipe.append(blade);
-    }
-    panel.append(wipe);
-  }
   screenArea.replaceChildren(panel);
   fitScene();
   // A single clock drives the scene, including the looping poster graphics.
@@ -106,32 +95,34 @@ function fitScene() {
   if (block.offsetHeight > limit) block.style.scale = limit / block.offsetHeight;
 }
 
-// Sweep out of a close-up on the first beat. The frame fills the screen
-// throughout the move so the background continues behind the type.
+// Five beats for the title, three for a full-frame detail. Everything
+// derives from the playhead so seeking reconstructs either shot exactly.
 function camera(t,project) {
+  const beats = t / beatLength;
+  const detail = beats >= 5;
+  printFrame.parentElement.classList.toggle("detail",detail);
+  if (detail) return printFrame.draw(t,1,0,0,0,0,beats-5);
   const w = screenArea.clientWidth, h = screenArea.clientHeight;
   const portrait = w <= h;
   const size = Math.min(w * (portrait ? .93 : .48), h * (portrait ? .48 : .91));
-  const hit = Math.exp(-((t*2)%1)*7);
-  const cut = Math.max(0,1-t/.82)**3;
-  const exit = Math.max(0,(t-3.47)/.53)**3;
-  const turn = Math.sin(t*Math.PI);
-  const zoom = size / Math.min(w,h) * (1 + hit*.065 + turn*.034 + cut*2.25 + exit*1.7);
+  const hit = Math.exp(-(beats%1)*7);
+  const cut = Math.max(0,1-beats/1.5)**3;
+  const zoom = size / Math.min(w,h) * (1 + hit*.06 + beats*.018 + cut*2.1);
   const unit = Math.min(w,h)*zoom/600;
-  const offset = (1-cut)*(1-exit)*.25/unit;
-  const spin = project.art === "stars" ? cut*2.5+exit*3 : -cut*5;
-  printFrame.draw(t,zoom,portrait?0:w*offset*(segment%2?1:-1),portrait?-h*offset:0,spin,cut+exit);
+  const offset = (1-cut)*.25/unit;
+  const spin = project.art === "stars" ? cut*2.5 : -cut*5;
+  printFrame.draw(t,zoom,portrait?0:w*offset*(segment%2?1:-1),portrait?-h*offset:0,spin,cut);
 }
 
 let position = 0, segment = -1, tracks = [], playing = false, frame, origin;
 function draw() {
-  const index = Math.min(Math.floor(position / 4), projects.length + 1);
+  const index = Math.min(Math.floor(position / shotLength), projects.length + 1);
   if (segment !== index) {
     tracks = scene(index);
     segment = index;
   }
-  const elapsed = position - index * 4;
-  for (const animation of tracks) animation.currentTime = elapsed * 1000;
+  const elapsed = position - index * shotLength;
+  for (const animation of tracks) animation.currentTime = elapsed * 1000 * (index ? 1 : 4/shotLength);
   const time = still() ? 1.42 : elapsed;
   if (projects[index-1]) camera(time,projects[index-1]);
   else printFrame.draw(time);
@@ -149,9 +140,19 @@ function tick() {
   const previous = position;
   position = Math.min(duration, music.time(true) ?? (performance.now() - origin) / 1000);
   draw();
-  const crossed = cue => previous < segment * 4 + cue && position >= segment * 4 + cue;
-  if (projects[segment-1]?.metric && crossed(1.45)) music.chime();
-  if (segment <= projects.length && crossed(3.78)) music.effect(true);
+  const crossed = cue => previous < segment * shotLength + cue && position >= segment * shotLength + cue;
+  const project = projects[segment-1];
+  if (project?.metric && crossed(5*beatLength)) music.chime();
+  if (project?.art === "keys") {
+    for (let i=0; i<3; i++) {
+      if (crossed((5+i)*beatLength)) {
+        music.effect();
+        music.chime(2+i*2);
+      }
+    }
+  }
+  if (project?.art === "sound" && crossed(5*beatLength)) music.scratch();
+  if (segment <= projects.length && crossed(shotLength-.17)) music.effect(true);
   if (position >= duration) play(false);
   else {
     origin = performance.now() - position * 1000;
@@ -188,13 +189,13 @@ player.onclose = () => {
   tracks = [];
   screenArea.replaceChildren();
 };
-$("#prev").onclick = () => jump((Math.min(Math.floor(position / 4), projects.length + 1) - 1) * 4);
-$("#next").onclick = () => jump((Math.floor(position / 4) + 1) * 4);
+$("#prev").onclick = () => jump((Math.min(Math.floor(position / shotLength), projects.length + 1) - 1) * shotLength);
+$("#next").onclick = () => jump((Math.floor(position / shotLength) + 1) * shotLength);
 toggle.onclick = () => play(!playing);
 seek.oninput = () => jump(seek.valueAsNumber);
 player.onkeydown = event => {
   if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-    jump(position + (event.key === "ArrowRight" ? 2 : -2));
+    jump(position + (event.key === "ArrowRight" ? shotLength/2 : -shotLength/2));
   } else if (event.code === "Space" && !event.target.closest(".sound-button")) {
     play(!playing);
   } else return;

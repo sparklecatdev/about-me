@@ -34,7 +34,7 @@
       aside, header { gap: 6px }
     }
   </style>
-  <script src="content.js"></script>
+  <script src="content.js?v=160"></script>
 </head>
 <body>
   <h1>Portfolio editor</h1>
@@ -150,7 +150,7 @@
       if (event.target.tagName !== "BUTTON") return;
       const data = {...read(profile), projects: Array.from(list.children, read)};
       if (!form.reportValidity()) return;
-      const source = "// Edit here or use edit.html. Each project gets a four-second scene in the reel.\n" +
+      const source = "// Edit here or use edit.html. Each project gets a three-second scene in the reel.\n" +
         "const portfolio = " + JSON.stringify(data, null, 2) + ";\n";
       switch (event.target.id) {
         case "preview":

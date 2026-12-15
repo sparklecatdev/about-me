@@ -1,5 +1,8 @@
 // Afterhours is a 16-bar loop. Web Audio lets the player seek on the same
 // clock as the visual cuts, including when a longer project list wraps.
+const beatLength = 60 / 160;
+const shotLength = 8 * beatLength;
+const loopLength = 8 * shotLength;
 const music = (() => {
   const buttons = document.querySelectorAll(".sound-button");
   let context, master, track, source, start, cycle, noise;
@@ -28,12 +31,12 @@ const music = (() => {
     source = context.createBufferSource();
     source.buffer = track;
     source.loop = true;
-    source.loopEnd = 32;
+    source.loopEnd = loopLength;
     source.connect(master);
     const offset = player.open ? position : 0;
     start = now - offset;
     cycle = player.open;
-    source.start(now, offset % 32);
+    source.start(now, offset % loopLength);
   }
   function spectrum() {
     if (!source) return null;
@@ -77,7 +80,7 @@ const music = (() => {
     const scale = [0,2,4,7,9,12,14,16,19];
     const notes = index == null ? [0,4,7,12,16,19] : [scale[index % scale.length]];
     notes.forEach((key, i) => {
-      const at = now + i * .074;
+      const at = now + i * beatLength / 4;
       for (const harmonic of [1, 2.01]) {
         const tone = context.createOscillator();
         tone.frequency.value = 261.63 * 2 ** (key / 12) * harmonic;
@@ -100,7 +103,7 @@ const music = (() => {
     const sample = track.getChannelData(0);
     const buffer = context.createBuffer(1, rate * .48, rate);
     const data = buffer.getChannelData(0);
-    const offset = Math.floor(time(false) ?? 0) % 32;
+    const offset = Math.floor(time(player.open) ?? 0) % loopLength;
     for (let i = 0; i < data.length; i++) {
       const f = i / data.length;
       const phase = f * Math.PI * 4;
@@ -124,12 +127,12 @@ const music = (() => {
   // Use the RMS level of each sixteenth note for the seek bar.
   function waveform() {
     const canvas = document.createElement("canvas");
-    const count = duration * 8;
+    const count = duration * 4 / beatLength;
     canvas.width = count * 4;
     canvas.height = 32;
     const pen = canvas.getContext("2d");
     const samples = track.getChannelData(0);
-    const step = track.sampleRate / 8;
+    const step = track.sampleRate * beatLength / 4;
     for (let i = 0; i < count; i++) {
       const start = i % 256 * step;
       let energy = 0;
@@ -155,7 +158,7 @@ const music = (() => {
       await context.resume();
       if (!track) {
         label("Loading…");
-        const response = await fetch("assets/afterhours.mp3");
+        const response = await fetch("assets/afterhours.mp3?v=160");
         if (!response.ok) throw new Error("Track unavailable");
         track = await context.decodeAudioData(await response.arrayBuffer());
         noise = context.createBuffer(1, context.sampleRate * .4, context.sampleRate);

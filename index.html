@@ -8,12 +8,12 @@
   <title>sparklecat.dev</title>
   <link rel="icon" href="assets/cat.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/anton.woff2">
-  <link rel="stylesheet" href="style.css">
-  <script src="content.js" defer></script>
-  <script src="audio.js" defer></script>
-  <script src="prints.js" defer></script>
-  <script src="site.js" defer></script>
-  <script src="reel.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=160">
+  <script src="content.js?v=160" defer></script>
+  <script src="audio.js?v=160" defer></script>
+  <script src="prints.js?v=160" defer></script>
+  <script src="site.js?v=160" defer></script>
+  <script src="reel.js?v=160" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -47,45 +47,116 @@
         </div>
       </div>
       <div class="space">
-        <svg class="rush" aria-hidden="true" viewBox="0 0 600 600">
-          <defs>
-            <path id="stripe" pathLength="1000" d="M1040 250C717 279 507 81 274 274C56 454 467 683 805 376"/>
-            <path id="note" d="M0 0v-42l32-6v39c0 14-25 16-22 3 1-6 11-10 17-8v-22L5-32V0C5 15-20 16-17 4-16-2-6-6 0-5z"/>
-          </defs>
-          <g class="ribbons" fill="none">
-            <use href="#stripe" stroke="currentColor" stroke-width="119"/>
-            <use href="#stripe" stroke="var(--orange)" stroke-width="112"/>
-            <use href="#stripe" stroke="currentColor" stroke-width="63"/>
-            <use href="#stripe" stroke="var(--sun)" stroke-width="57"/>
-            <use href="#stripe" stroke="currentColor" stroke-width="35"/>
-            <use href="#stripe" stroke="var(--paper)" stroke-width="29"/>
-            <use href="#stripe" stroke="currentColor" stroke-width="15"/>
-            <use href="#stripe" stroke="var(--sticker)" stroke-width="10"/>
-            <use class="dash" href="#stripe" stroke="currentColor" stroke-width="11" stroke-dasharray="4 5"/>
-          </g>
-          <g transform="translate(515 126) rotate(21) scale(.72)"><use class="note" href="#note"/></g>
-          <g transform="translate(568 87) rotate(-8) scale(.4)"><use class="note orange" href="#note"/></g>
-          <g transform="translate(149 553) rotate(-20) scale(.55)"><use class="note" href="#note"/></g>
-        </svg>
         <div class="sun"></div>
         <svg class="sky" aria-hidden="true" viewBox="0 0 600 600">
           <path id="meter"/>
-          <g transform="rotate(-29 300 313)" fill="none" stroke="currentColor" stroke-width="1.6">
-            <ellipse class="orbit" cx="300" cy="313" rx="298" ry="105" pathLength="1"/>
-            <g class="satellite"><circle fill="var(--orange)" stroke="none" cx="598" cy="313" r="8"/></g>
+          <g transform="rotate(-12 300 300)">
+            <path class="streak" d="M373 180l314 6-342 4zm82 19 240 2-260 3zm-118 94 356 6-296 2zm70 29 268 3-263 13zm41 45 252 4-270 2zm-155 96 355 1-247 8z"/>
+            <path class="streak" d="M506 276l253 2-272 7zm-167-50 430 4-350 2zm82 178 371 2-397 9zm-20 41 288 3-309 1z"/>
           </g>
-          <g transform="translate(145 130) scale(.82)"><use class="twinkle" href="#shine"/></g>
-          <g transform="translate(210 82) scale(.39)"><use class="twinkle orange" href="#shine"/></g>
-          <g transform="translate(575 328) scale(.55)"><use class="twinkle" href="#shine"/></g>
-          <g transform="translate(415 554) scale(.43)"><use class="twinkle orange" href="#shine"/></g>
-          <g transform="translate(73 512) scale(.35)"><use class="twinkle" href="#shine"/></g>
+          <g transform="translate(78 165) rotate(-15)"><use href="#shine" class="twinkle"/></g>
+          <g transform="translate(107 107) scale(.4)"><use href="#shine" class="twinkle"/></g>
+          <g transform="translate(542 172) scale(.62)"><use href="#shine" class="twinkle"/></g>
+          <g transform="translate(53 392) scale(.5)"><use href="#shine" class="twinkle"/></g>
+          <path class="shade" d="M94 565Q222 542 591 554L422 561L536 563Q398 577 94 565"/>
         </svg>
-        <img fetchpriority="high" class="cat" src="assets/images/sparklecat.webp" width="1254" height="1254" alt="">
-        <button type="button" id="remix" aria-label="Remix the artwork" title="Remix artwork">
+        <svg class="cat" viewBox="0 0 600 600" aria-hidden="true">
+          <defs>
+            <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+              <circle cx="3" cy="3" r="1.65"/>
+            </pattern>
+            <g id="wheel" stroke="var(--ink)" stroke-width="5" fill="var(--paper)">
+              <path d="M0-16H15A15 17 0 1 1 15 18H0Z"/>
+              <ellipse rx="15" ry="17"/><circle r="6" fill="var(--ink)" stroke="none"/>
+              <path class="hub" d="M-10 0H-5M10 0H5" stroke-width="3"/>
+              <path d="M-9 0A10 11 0 0 1 1-11" stroke-width="2" fill="none"/>
+            </g>
+            <g id="shoe" stroke="var(--ink)" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">
+              <path fill="var(--paper)" d="M-118 10Q-120-25-73-37L-7-75L3-98Q9-112 27-96L43-82Q69-77 76-95Q88-104 94-81L105-11L98 15Q-36 42-118 10Z"/>
+              <path fill="var(--orange)" d="M-69-38L-7-75L4-85Q54-45 89-84L105-7L-36 6Q-30-31-69-38Z"/>
+              <path fill="url(#dots)" stroke="none" d="M-25-14Q48-8 96-55L104-9L-34 8Z"/>
+              <path fill="var(--paper)" stroke-width="4" d="M8-23L44-43L39-31L83-53L41-18L44-30Z"/>
+              <path fill="none" stroke-width="4" d="M-10-74L14-56M-29-64L-7-45M-49-53L-25-34M88-55L96-17M-97-20Q-83-31-68-30"/>
+              <path d="M-118-8Q-84 11 1-3L104-19Q116-14 108 11Q101 21-3 30Q-123 44-118 8Z" fill="var(--paper)"/>
+              <path fill="none" stroke-width="3" d="M-115 5Q-70 26 107-6M-90 19L-89 24M-73 21L-72 28M-55 21L-54 29M-36 20L-35 29M-17 19L-16 28M6 17L7 25M29 15L30 23M52 12L53 20M75 9L76 16"/>
+              <path fill="none" stroke-width="5" d="M0-80C-63-77-80-120-43-113Q-23-109 0-80C-28-133 20-146 0-80Q-37-86-63-57"/>
+            </g>
+          </defs>
+          <use class="trail" href="#rider"/>
+          <use class="trail" href="#rider"/>
+          <g id="rider" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+            <g class="deck">
+              <path d="M114 504H192L168 527H136ZM391 502H454L435 526H407Z"/>
+              <use href="#wheel" x="147" y="527"/><use href="#wheel" x="417" y="527"/>
+              <path fill="var(--orange)" d="M24 464Q32 449 55 456L104 469H458Q475 469 526 443Q559 437 565 451Q568 465 513 493Q492 506 463 506H103Q64 506 25 479Z"/>
+              <path d="M24 464Q32 449 55 456L104 469H458Q475 469 526 443Q559 437 565 451Q502 485 469 485H105Q63 485 24 464Z"/>
+              <path stroke="var(--paper)" stroke-width="3" d="M134 495H361M467 495Q500 495 531 471"/>
+            </g>
+            <g class="jump">
+              <path class="tail" fill="none" stroke-width="34" d="M337 343C499 373 533 330 502 285S479 204 556 220"/>
+              <g class="far-arm">
+                <path fill="var(--orange)" d="M349 230Q415 261 445 194L483 223Q476 267 441 282Q436 302 413 296Q381 318 354 292Z"/>
+                <path fill="url(#dots)" stroke="none" d="M410 298Q449 278 449 247L480 224Q474 259 441 282Q421 302 410 298Z"/>
+                <g transform="translate(458 198) rotate(24)">
+                  <path fill="var(--paper)" d="M-26 9C-61-4-70-56-39-57L-54-104C-62-137-35-141-25-114L-6-64L10-124C19-148 44-139 39-118L24-58Q53-62 49-35Q62-13 32 8Z"/>
+                  <path fill="var(--paper)" d="M-36-56Q-4-62 6-43Q11-30-8-31L-19-34Q-2-24-9-9M24-58Q1-59 7-38Q1-13 20-16Q41-18 38-33"/>
+                  <path d="M-30 3Q-4-5 32 0Q42 0 38 15Q36 24-32 22Q-41 11-30 3Z" fill="var(--paper)"/>
+                </g>
+              </g>
+              <g class="rear">
+                <path d="M323 318Q331 393 408 361L439 309Q340 320 356 288Z"/>
+                <path fill="var(--paper)" d="M391 357L407 316L454 327L439 374Z"/>
+                <path d="M396 343L444 354"/>
+                <g transform="translate(424 409) rotate(-16) scale(.82)"><use href="#shoe"/></g>
+              </g>
+              <g class="near-arm">
+                <path fill="var(--orange)" d="M273 236Q232 286 145 260L120 301Q152 341 201 329Q235 335 275 302Z"/>
+                <path fill="url(#dots)" stroke="none" d="M136 306Q190 320 247 288L237 321Q175 345 136 306"/>
+                <path fill="var(--paper)" d="M135 264Q118 234 91 227Q76 222 79 239L89 253L41 242Q15 239 19 256Q20 265 47 272Q3 277 8 294Q11 306 51 298Q19 319 30 331Q39 340 68 320Q52 350 71 349Q90 347 122 304Z"/>
+                <path fill="var(--paper)" d="M141 250Q113 250 106 301Q108 315 125 315Q135 312 135 296Q141 273 151 267Q157 254 141 250Z"/>
+                <path d="M72 251Q104 267 84 290" fill="none" stroke-width="5"/>
+              </g>
+              <path d="M232 307Q278 295 348 326Q363 361 314 381Q276 394 224 371L196 428L136 409L158 336Q181 292 232 307"/>
+              <path fill="var(--paper)" d="M143 384L214 402L201 451L121 430Z"/>
+              <path d="M141 398L206 415M133 410L204 427" stroke-width="5"/>
+              <path fill="var(--orange)" d="M263 211Q385 166 397 216Q407 243 368 254Q380 275 376 300Q391 320 372 335Q351 364 229 332Q207 327 224 299Q202 268 253 222Z"/>
+              <path d="M240 255Q325 289 381 210Q380 244 351 259L360 266Q349 282 293 280Z"/>
+              <path fill="url(#dots)" stroke="none" d="M221 297Q278 352 374 294L379 325Q343 368 228 332Z"/>
+              <path stroke-width="5" fill="none" d="M228 302Q237 316 250 317M326 331L365 317M284 265L278 302M304 271L315 309M358 247L376 228"/>
+              <path fill="none" stroke="var(--paper)" stroke-width="4" d="M222 363Q239 354 252 337"/>
+              <g class="front" transform="translate(177 467) rotate(7) scale(1.08)"><use href="#shoe"/></g>
+              <g class="head">
+                <g transform="rotate(-12 270 159)">
+                  <path d="M131 168L140 36Q142 23 154 34L208 78Q256 63 290 75L360 30Q369 25 370 40L372 152Q398 248 261 255Q116 260 131 168Z"/>
+                  <path stroke="var(--paper)" fill="none" stroke-width="4" d="M149 83L151 48L182 74M317 77L358 47L354 80"/>
+                  <path fill="none" stroke-width="22" d="M167 127C153-4 359-1 365 152"/>
+                  <path fill="none" stroke="var(--orange)" stroke-width="9" d="M167 109C165 1 351 11 365 146"/>
+                  <g class="eyes" fill="var(--paper)" stroke="none">
+                    <ellipse cx="184" cy="152" rx="29" ry="48" transform="rotate(9 184 152)"/>
+                    <ellipse cx="262" cy="150" rx="33" ry="51" transform="rotate(9 262 150)"/>
+                    <path fill="var(--ink)" d="M178 149L194 138C188 94 151 142 159 177Q171 211 193 158ZM252 144L272 133C263 91 222 146 235 178Q255 205 271 155Z"/>
+                  </g>
+                  <path fill="var(--paper)" stroke="none" d="M203 192Q201 184 222 188Q231 193 214 201Z"/>
+                  <path fill="var(--paper)" stroke="none" d="M198 212Q236 224 274 199Q241 259 198 212Z"/>
+                  <path stroke-width="4" d="M253 209L258 224"/>
+                  <path stroke-width="5" d="M146 167L104 155M150 179L101 185M308 160L343 147M306 172L339 178"/>
+                  <g transform="rotate(12 362 152)">
+                    <ellipse cx="354" cy="161" rx="38" ry="59" fill="var(--paper)"/>
+                    <ellipse cx="368" cy="159" rx="38" ry="59" fill="var(--orange)"/>
+                    <ellipse cx="376" cy="159" rx="24" ry="45" fill="url(#dots)" stroke-width="4"/>
+                    <path d="M377 130Q376 156 360 159Q377 160 375 187Q378 164 392 159Q379 157 377 130" stroke-width="3"/>
+                  </g>
+                </g>
+              </g>
+              <path class="cord" fill="none" stroke-width="4" d="M388 192C401 355 562 200 560 328S404 350 370 307"/>
+            </g>
+          </g>
+        </svg>
+        <button type="button" id="remix" aria-label="Kickflip and change colors" title="Kickflip">
           <svg aria-hidden="true" viewBox="0 0 100 100">
             <defs><path id="circle" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0"/></defs>
-            <text><textPath href="#circle" textLength="219">REMIX ✳ REMIX ✳ REMIX ✳ </textPath></text>
-            <path d="M28 37h5c15 0 16 26 31 26h5m-8-9 9 9-9 9M28 63h5c15 0 16-26 31-26h5m-8-9 9 9-9 9" fill="none" stroke="currentColor" stroke-width="5.5"/>
+            <text><textPath href="#circle" textLength="219">KICKFLIP / KICKFLIP / </textPath></text>
+            <path d="M72 48C73 16 25 20 28 53C30 76 59 83 70 62M56 39L72 52L82 32" fill="none" stroke="currentColor" stroke-width="7"/>
           </svg>
         </button>
       </div>

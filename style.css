@@ -54,7 +54,7 @@ nav a::after, .actions a::after, .all::after, footer a::after {
 .greeting { font-size: clamp(20px, 1.8vw, 36px); font-weight: 550; letter-spacing: -.05em; gap: .36em; margin-bottom: min(2.05vw, 40px) }
 .greeting svg { color: var(--orange); width: 1.31em; transform: translateY(-.1em); animation: pop .7s var(--ease) }
 h1, h2 { text-transform: uppercase; font: 400 min(12.65vw, 249px)/.99 Anton, Impact, sans-serif; letter-spacing: -.016em }
-h1 { margin-left: -.027em; letter-spacing: .002em }
+h1 { margin-left: .12em; letter-spacing: -.017em; transform: skew(-10deg); line-height: .95 }
 h1 i { display: inline-block; font-style: normal }
 @media (hover: hover) {
   h1 i { transition: translate .4s var(--ease) }
@@ -62,7 +62,7 @@ h1 i { display: inline-block; font-style: normal }
 }
 h1 > span { display: block; width: max-content; white-space: pre; clip-path: inset(-8% -.15em -8%) }
 h1 span span, h1 > span:last-child::after {
-  display: inline-block; animation: lift .85s var(--ease) backwards; animation-delay: calc(var(--i) * 30ms);
+  display: inline-block; animation: lift .53s var(--ease) backwards; animation-delay: calc(var(--i) * 21ms);
 }
 h1 > span:last-child::after { content: ""; width: .16em; height: .16em; background: var(--orange); margin-left: .052em; --i: 18 }
 @keyframes lift { from { transform: translateY(112%) skewY(8deg) } }
@@ -71,28 +71,37 @@ h1 > span:last-child::after { content: ""; width: .16em; height: .16em; backgrou
 .actions a { gap: .45em }
 .actions a svg { transform: rotate(90deg); transition: translate .3s var(--ease) }
 .actions a:hover svg { translate: 0 3px }
-#start { background: var(--ink); color: var(--paper); gap: .62em; padding: 1.06em 1.56em; border-radius: 5em; transition: transform .3s, background .3s, color .3s }
+#start { background: var(--ink); color: var(--paper); gap: .62em; padding: 1.06em 1.56em; clip-path: polygon(5% 0,100% 0,95% 100%,0 100%); transition: transform .3s, background .3s, color .3s }
 #start svg { width: .9em }
 #start:hover, header .sound-button:hover { background: var(--orange); color: var(--ink); border-color: var(--orange); transform: translateY(-2px) }
 header .sound-button:hover b { color: var(--ink) }
 .runtime { font: 500 .78em var(--mono); letter-spacing: -.04em }
 #start .runtime { opacity: .72; margin-left: .42em }
-::view-transition-old(root) { animation: none; mix-blend-mode: normal }
-::view-transition-new(root) { animation: flip-color .58s var(--ease) both; mix-blend-mode: normal }
-@keyframes flip-color {
-  from { clip-path: circle(0 at var(--center)) }
-  to { clip-path: circle(150vmax at var(--center)) }
+@media (min-width: 741px) {
+  .hero { min-height: min(42vw, 826px) }
 }
-.space { width: 50%; position: absolute; right: -1.7%; aspect-ratio: 1; transition: translate .8s ease-out; animation: arrive 1s var(--ease) }
+@media (min-width: 741px) and (min-aspect-ratio: 19/10) {
+  header.wrap { padding-block: 14px }
+  .hero { padding-block: 2svh }
+}
+.space { width: min(50%, 78svh); position: absolute; right: -1.7%; aspect-ratio: 1; transition: translate .8s ease-out; animation: arrive 1s var(--ease) }
 .sky { width: 100%; overflow: visible }
-.cat { width: 78%; position: absolute; top: 10%; left: 11%; height: auto; animation: drift 5s ease-in-out infinite }
-.cover { --sun: #ffda46; --sticker: #bd9cfc; position: relative; background: var(--paper) }
-.cover[data-mix="1"] { background: #c7adff; --sun: #ff5821; --sticker: #e2ff58; --orange: #3b29d5 }
-.cover[data-mix="2"] { background: #a2d9ff; --sun: #2861ed; --sticker: #ff6126; --orange: #e6360a }
+.cat { width: 100%; position: absolute; inset: 0; overflow: visible; cursor: pointer; animation: skate 1.5s ease-in-out infinite }
+.trail { display: none; pointer-events: none }
+.launch .trail { display: block; animation: trail .75s var(--ease) both; filter: brightness(0) }
+.launch .trail + .trail { filter: brightness(0) invert(1); animation-delay: 45ms }
+@keyframes trail {
+  0% { opacity: 0 }
+  30% { opacity: .86; translate: 58px -16px; rotate: 4deg }
+  100% { opacity: 0; translate: 154px 10px; rotate: 15deg }
+}
+.cover { --sun: #ff5420; --sticker: #244ee9; position: relative; background: var(--paper) }
+.cover[data-mix="1"] { background: #c7adff; --sun: #e3ff51; --sticker: #4823ca; --orange: #5536e7 }
+.cover[data-mix="2"] { background: #bde6ff; --sun: #2861ed; --sticker: #cf2812; --orange: #fa390a }
 .cover[data-mix="1"] .track svg { color: var(--sticker) }
 .cover[data-mix="1"] :is(#start, .sound-button):hover { background: var(--sticker); border-color: var(--sticker) }
 .sky { position: relative }
-#meter { fill: none; stroke: var(--orange); stroke-width: 5; stroke-linecap: round }
+#meter { fill: none; stroke: var(--ink); stroke-width: 3 }
 .still #meter { display: none }
 .sun { position: absolute; inset: 13%; border-radius: 50%; background: var(--sun); animation: pop .85s var(--ease) both }
 .sun::after {
@@ -101,57 +110,49 @@ header .sound-button:hover b { color: var(--ink) }
   mask-image: linear-gradient(35deg, black 0%, transparent 58%); animation: halftone 6s linear infinite;
 }
 @keyframes halftone { to { background-position: 1.626% 0 } }
-[data-mix="1"] .sun { border-radius: 0; animation: spin 32s linear infinite; inset: 9%;
-  clip-path: polygon(50% 0,57% 16%,69% 4%,69% 21%,85% 15%,79% 31%,96% 31%,84% 43%,100% 50%,84% 57%,96% 69%,79% 69%,85% 85%,69% 79%,69% 96%,57% 84%,50% 100%,43% 84%,31% 96%,31% 79%,15% 85%,21% 69%,4% 69%,16% 57%,0 50%,16% 43%,4% 31%,21% 31%,15% 15%,31% 21%,31% 4%,43% 16%) }
-[data-mix="2"] .sun::after { background: repeating-conic-gradient(var(--paper) 0 25%,transparent 0 50%) 0 0 / 20% 20%; mask: none; rotate: -18deg; animation: checks 4s linear infinite }
-@keyframes checks { to { background-position: 100% 0 } }
 #remix {
-  position: absolute; right: 5%; bottom: 10%; width: 19%; min-width: 48px; aspect-ratio: 1;
-  background: var(--sticker); border-radius: 50%; border: clamp(2px,.2vw,4px) solid;
-  box-shadow: .2vw .35vw 0; transition: transform .35s var(--ease); animation: pop .64s .77s var(--ease) both;
+  position: absolute; right: -1%; bottom: 4%; width: 17%; min-width: 48px; aspect-ratio: 1;
+  background: var(--sticker); border-radius: 50%; color: var(--paper);
+  rotate: 8deg; transition: transform .35s var(--ease); animation: pop .64s .77s var(--ease) both;
 }
 #remix svg { width: 100% }
-#remix text { font: 900 13px Helvetica, sans-serif; transform-origin: center; animation: spin 14s linear infinite }
+#remix text { font: 900 14px Helvetica, sans-serif; transform-origin: center; animation: spin 14s linear infinite }
 #remix:hover { scale: 1.1; rotate: -12deg }
 #remix:active { scale: .91 }
 .spark { position: absolute; z-index: 3; pointer-events: none; aspect-ratio: 1 }
-.orange { fill: var(--orange) }
-.twinkle { animation: sparkle 3s ease-in-out infinite; transform-origin: 0 0 }
-g:nth-child(even) > .twinkle { animation-delay: -1.7s }
-g:nth-child(3n) > .twinkle { animation-delay: -.75s }
-.orbit { stroke-dasharray: 1; animation: draw 1.45s var(--ease) both }
-.satellite { offset-path: ellipse(298px 105px at 300px 313px); offset-anchor: 598px 313px; animation: orbit 13s linear infinite }
-@keyframes orbit { to { offset-distance: 100% } }
-@keyframes draw { from { stroke-dashoffset: 1 } }
-@keyframes sparkle { 50% { scale: .66; rotate: 12deg } }
-@keyframes drift { 0%,100% { transform: translateY(1.8%) rotate(1.5deg) } 50% { transform: translateY(-2%) rotate(-1.5deg) } }
 @keyframes arrive { from { opacity: 0; transform: translateY(36px) } }
-.rush { position: absolute; width: 100%; overflow: visible }
-.ribbons { animation: arrive .9s var(--ease) backwards }
-.dash { animation: race 1.8s linear infinite }
-@keyframes race { to { stroke-dashoffset: 108 } }
-.note { animation: groove 2s ease-in-out infinite }
-.note.orange { animation-delay: -.37s }
-@keyframes groove { 50% { transform: translate(8px,-24px) rotate(-15deg) scale(1.16) } }
-h1 span span {
-  --shadow: .012em .012em var(--paper),.022em .022em var(--orange),.034em .034em var(--orange);
-}
-h1 i { text-shadow: var(--shadow) }
+.twinkle { animation: sparkle 1.5s ease-in-out infinite }
+g:nth-child(even) > .twinkle { animation-delay: -.38s; color: var(--sticker) }
+.streak { animation: skate-by .63s linear infinite }
+.streak + .streak { animation-delay: -.33s }
+.shade { transform-origin: 300px 560px; animation: shadow 1.5s ease-in-out infinite }
+.head { transform-origin: 268px 240px; animation: nod .75s ease-in-out infinite }
+.eyes { transform-origin: 231px 148px; animation: blink 3s infinite }
+.tail { transform-origin: 337px 343px; animation: wag 1.5s ease-in-out infinite }
+.far-arm { transform-origin: 355px 249px; animation: reach 1.5s ease-in-out infinite }
+.near-arm { transform-origin: 272px 252px; animation: reach 1.5s -.75s ease-in-out infinite }
+.deck { transform-origin: 300px 490px; transform: rotate(-12deg) }
+.hub { animation: spin .375s linear reverse infinite }
+.jump { transform-origin: 300px 410px }
+.cat .deck { animation: roll 1.5s ease-in-out infinite }
+@keyframes sparkle { 50% { scale: .55; rotate: 25deg } }
+@keyframes skate-by { from { translate: 200px; opacity: 0 } 30%,65% { opacity: 1 } to { translate: -35px; opacity: 0 } }
+@keyframes shadow { 50% { scale: .74 .7 } }
+@keyframes skate { 0%,100% { transform: translateY(1%) rotate(2deg) } 50% { transform: translateY(-3%) rotate(-3deg) } }
+@keyframes nod { 50% { transform: rotate(-6deg) translateY(6px) } }
+@keyframes blink { 0%,79%,86%,100% { scale: 1 } 83% { scale: 1 .05 } }
+@keyframes wag { 50% { rotate: 14deg } }
+@keyframes reach { 50% { rotate: 9deg } }
+@keyframes roll { 50% { rotate: 3deg; translate: 0 8px } }
 @media (hover:hover) {
-  h1 i { cursor: crosshair }
-  h1 i {
-    text-shadow: var(--shadow),0 1.1em var(--orange),.02em 1.12em var(--ink),.037em 1.137em var(--ink);
-  }
-}
-@media (max-width:740px) {
-  .ribbons { transform: translateY(-22px) }
+  h1 i { cursor: crosshair; text-shadow: 0 1.1em var(--orange) }
 }
 .ticker { background: var(--ink); color: var(--paper); overflow: hidden }
 .track, .track > div, .track span { display: flex; align-items: center }
-.track { width: max-content; animation: ticker 32s linear infinite }
+.track { width: max-content; animation: ticker 18s linear infinite }
 .track > div { min-width: 100vw; justify-content: space-around; height: var(--band) }
 .track span { font: 400 clamp(23px, min(2.36vw, 4.2svh),48px)/1 Anton, Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em }
-.track svg { width: .85em; margin-inline: 3.4vw; color: var(--orange); animation: spin 9s linear infinite }
+.track svg { width: .85em; margin-inline: 3.4vw; color: var(--orange) }
 @keyframes spin { to { rotate: 360deg } }
 @keyframes ticker { to { transform: translateX(-50%) } }
 
@@ -225,7 +226,7 @@ footer svg { transform: rotate(-90deg) }
   header.wrap { grid-template-columns: 1fr auto auto; gap: 4vw }
   .actions { gap: 2vw; font-size: 15px }
   #start { padding: 1em 1.2em }
-  .hero { padding-block: 5vh }
+  .hero { padding-block: 3vh }
   .cover { min-height: min(100svh, 85vw) }
 }
 @media (max-width: 740px) {
@@ -240,7 +241,7 @@ footer svg { transform: rotate(-90deg) }
   .hero { display: flex; flex-direction: column; justify-content: center; align-items: center; padding-block: 3svh 3.5svh; gap: 1.5svh }
   .copy { width: 100%; display: contents }
   .greeting { margin-bottom: .35em; font-size: 19px }
-  h1 { font-size: min(21.8vw, 12.8svh); text-align: center; max-width: 100%; margin: 0 }
+  h1 { font-size: min(20.7vw, 12.8svh); text-align: center; max-width: 100%; margin: 0 }
   h1 > span { margin: auto }
   .space { position: relative; right: auto; width: min(88vw, 43svh); margin-block: -1svh }
   .actions { position: relative; z-index: 2; order: 1; margin-top: 1vh; gap: 5vw; font-size: clamp(14px, 3.9vw, 17px) }
@@ -261,7 +262,7 @@ footer svg { transform: rotate(-90deg) }
   .hero { padding-block: 1svh; gap: 1svh }
   header.wrap { padding-block: 13px }
   .space { width: min(80vw,37svh) }
-  h1 { font-size: min(21.8vw,12svh) }
+  h1 { font-size: min(20.7vw,12svh) }
   :root { --band: 50px }
 }
 .cover:not(.visible) *, .projects article:not(.visible) *, body:has(dialog[open]) > :not(dialog) * { animation-play-state: paused }
@@ -315,44 +316,31 @@ dialog button:hover { color: var(--orange) }
 .opening img { position: absolute; width: 40cqmin; animation: badge 1.75s .47s var(--ease) both; background: var(--paper); border-radius: 50%; padding: 5cqmin; aspect-ratio: 1 }
 @keyframes badge { 0% { transform: rotate(-90deg) scale(0) } 40%,75% { transform: rotate(10deg) scale(1); opacity: 1 } 100% { transform: rotate(90deg) scale(10); opacity: 0 } }
 .opening h2 { text-align: center; font-size: min(21cqw,36cqh); letter-spacing: 0; line-height: 1; z-index: 1 }
-.opening h2 span { display: block; animation: rush .7s 1.9s var(--ease) both; text-shadow: .035em .035em var(--paper) }
+.opening h2 span { display: block; animation: rush .7s 1.9s var(--ease) both; transform: skew(-10deg); text-shadow: .035em .035em var(--paper) }
 .opening h2 span+span { animation-name: rush-back; animation-delay: 2.13s }
 @keyframes rush { from { opacity: 0; transform: translateX(-115%) skewX(-30deg) } }
 @keyframes rush-back { from { opacity: 0; transform: translateX(115%) skewX(30deg) } }
 @keyframes lift-in { from { translate: 0 42cqh; rotate: 9deg; opacity: 0 } }
-.wipe { pointer-events: none; position: absolute; inset: -1px; display: flex; z-index: 5 }
-.wipe i { flex: 1; margin-left: -1px; background: var(--ink); animation: slice .29s calc(3.51s + .031s * var(--i)) cubic-bezier(.68,.03,.68,.7) both }
-.wipe i:nth-child(2n) { background: var(--orange) }
-.wipe i:nth-child(3n) { background: #ffe258 }
-@keyframes slice { from { transform: translateY(102%) } }
-.flipped .wipe { flex-direction: column }
-.flipped .wipe i { animation-name: swipe; margin: -1px 0 0 }
-@keyframes swipe { from { transform: translateX(-102%) } }
-.feature { --accent: #ffe258; --tilt: -5deg; --slide: -1; --face: var(--paper) }
-.flipped { --tilt: 4deg; --slide: 1; --accent: #b99bfc }
+.feature { --face: var(--ink); --accent: var(--ink); --tilt: -5deg }
+.flipped { --tilt: 4deg }
 .scene .poster { width: 100%; height: 100%; position: absolute; inset: 0; aspect-ratio: auto }
+.detail .caption { visibility: hidden }
 .caption {
-  width: 44%; position: absolute; left: 5%; color: var(--ink); overflow-wrap: anywhere;
-  rotate: var(--tilt); animation: camera 4s linear both;
+  width: 43%; position: absolute; left: 5%; color: var(--face); overflow-wrap: anywhere;
+  rotate: var(--tilt); animation: camera 1.875s linear both;
 }
 .flipped .caption { left: 53% }
 @keyframes camera {
-  0%,10% { transform: translateX(calc(120% * var(--slide))) skewX(-7deg) }
-  23% { transform: translateX(calc(-3% * var(--slide))) }
-  29% { transform: none }
-  50% { transform: scale(1.045) rotate(-2deg) }
-  65% { transform: scale(1.025) }
-  88% { transform: scale(.98) rotate(1deg) }
-  100% { transform: scale(1.5) translateX(calc(130% * var(--slide))) }
+  0% { opacity: 0; transform: scale(.6) }
+  14% { opacity: 1; transform: scale(1.06) }
+  22% { transform: scale(1) }
+  100% { transform: scale(1.04) rotate(-2deg) }
 }
-.caption h2 { font-size: min(12cqw,23cqh); line-height: 1.03; margin: .12em 0 .22em; letter-spacing: 0 }
+.caption h2 { font-size: min(12cqw,23cqh); line-height: 1; margin: .1em 0 .14em; transform: skew(-8deg) }
 .caption h2 span { display: block }
-.caption strong { max-width: 100%; white-space: nowrap }
 .caption h2 i, .caption strong {
-  font-style: normal; display: inline-block; color: var(--face); paint-order: stroke fill;
-  -webkit-text-stroke: .075em var(--ink);
-  text-shadow: .035em .04em var(--ink),.06em .07em var(--accent),.07em .095em var(--ink);
-  animation: slam .48s calc(.44s + var(--i)*.033s) var(--ease) both;
+  font-style: normal; display: inline-block;
+  animation: slam .36s calc(.08s + var(--i)*.021s) var(--ease) both;
 }
 @keyframes slam {
   from { transform: translateY(-70cqh) rotate(-34deg) }
@@ -360,55 +348,52 @@ dialog button:hover { color: var(--orange) }
   80% { transform: scaleY(1.06) }
 }
 .caption strong {
-  font: 400 min(14cqw,26cqh)/1.1 Anton,sans-serif; margin: 0 0 .17em;
-  color: var(--accent); text-shadow: .06em .07em var(--orange);
-  transform-origin: center; animation: jackpot .71s 1.45s var(--ease) both;
+  max-width: 100%; white-space: nowrap; font: 400 min(14cqw,26cqh)/1 Anton,sans-serif; margin: 0 0 .13em;
+  color: var(--accent); transform: skew(-8deg); animation: jackpot .43s .34s var(--ease) both;
 }
 @keyframes jackpot {
   0% { transform: scale(0) rotate(45deg) }
-  54% { transform: scale(1.42) rotate(-8deg) }
+  54% { transform: scale(1.25) rotate(-8deg) }
 }
 .credit, .caption p {
-  width: fit-content; padding: .48em .7em; max-width: 96%; box-shadow: .14em .17em 0 var(--ink);
-  animation: rush .57s .42s var(--ease) both; text-wrap: balance;
+  width: fit-content; max-width: 96%; text-wrap: balance;
+  animation: rush .32s .09s var(--ease) both;
 }
 .credit {
-  background: var(--accent); font: 700 min(1.5cqw,3.2cqh)/1.1 var(--mono); text-transform: uppercase;
-  border: .12em solid var(--ink); rotate: 2deg;
+  color: var(--ink); background: var(--paper); padding: .36em .55em;
+  font: 700 min(1.5cqw,3.2cqh)/1.1 var(--mono); text-transform: uppercase;
 }
 .caption p {
-  font: 650 min(2.2cqw,4.5cqh)/1.16 Helvetica, sans-serif; letter-spacing: -.04em;
-  background: var(--ink); color: var(--paper); box-shadow: .15em .15em 0 var(--accent);
-  animation: label .42s 1.27s var(--ease) both; rotate: -2deg;
+  font: 650 min(2.15cqw,4.5cqh)/1.14 Helvetica, sans-serif; letter-spacing: -.035em;
+  background: var(--ink); color: var(--paper); padding: .35em .55em;
+  animation: label .26s .31s var(--ease) both;
 }
-.caption strong+p { animation-delay: 1.75s }
 @keyframes label { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(-20%) } }
-[data-art="terminal"] { --face: #ffe258 }
+[data-art="stars"] { --face: var(--paper); --accent: #ffe258 }
+[data-art="terminal"] { --tilt: 0deg }
+[data-art="terminal"] h2 { transform: none; color: #ffe258; paint-order: stroke fill; -webkit-text-stroke: .065em var(--ink) }
 [data-art="terminal"] h2 i { animation-name: keys-in; animation-timing-function: steps(4) }
 @keyframes keys-in { from { transform: translateX(.7em); opacity: 0 } }
-[data-art="type"] { --face: #ffe258; --accent: var(--orange) }
 [data-art="type"] h2 i { animation-name: pop }
-[data-art="paper"] { --face: var(--paper); --accent: #ff501c }
 [data-art="paper"] h2 i { animation-name: rush-back }
-[data-art="keys"] { --face: #b99bfc; --accent: #ffe258 }
+[data-art="keys"] h2 { color: #ff5420; background: var(--ink); padding: .05em }
+[data-art="keys"] h2 span+span { color: var(--paper) }
+[data-art="keys"] .credit { background: #ffe258 }
 [data-art="keys"] h2 i { animation-name: lift-key }
 @keyframes lift-key { from { transform: translateY(80cqh) rotate(25deg) } 65% { transform: translateY(-.08em) } }
-[data-art="sound"] { --face: #ffe258; --accent: #ff501c }
-[data-art="sound"] h2 i { animation: pop .52s calc(.45s + var(--i)*.035s) var(--ease) both, dance 1s calc(1.4s + var(--i)*.06s) infinite }
-@keyframes dance { 25% { translate: 0 -.12em; rotate: -4deg } 60% { translate: 0 .04em } }
-[data-art="stars"] .wipe, [data-art="sound"] .wipe, [data-art="type"] .wipe {
-  inset: auto; width: 165cqmax; aspect-ratio: 1; border-radius: 50%; background: var(--ink);
-  animation: iris .47s 3.53s cubic-bezier(.8,0,.9,.5) both;
+[data-art="sound"], [data-art="signal"] { --face: #ffe258 }
+[data-art="sound"] h2 i {
+  paint-order: stroke fill; -webkit-text-stroke: .075em var(--ink);
+  animation: pop .36s calc(.1s + var(--i)*.02s) var(--ease) both, dance .75s calc(.62s + var(--i)*.05s) infinite;
 }
-[data-art="stars"] .wipe { clip-path: polygon(50% 0,62% 36%,98% 36%,69% 58%,80% 94%,50% 72%,20% 94%,31% 58%,2% 36%,38% 36%) }
-@keyframes iris { from { transform: rotate(-90deg) scale(0) } to { transform: scale(2) } }
+@keyframes dance { 25% { translate: 0 -.12em; rotate: -4deg } 60% { translate: 0 .04em } }
 .ending { align-content: center; animation: shutter .48s var(--ease) both; background: #ffe258 }
 .ending > :not(.poster) { position: relative }
-.ending img { width: 47cqmin; animation: pop .9s var(--ease) both, drift 3s 1s infinite }
+.ending .skater { width: 50cqmin; overflow: visible; animation: pop .6s var(--ease) both, skate 1.5s .6s infinite }
 .ending h2 { font-size: min(13cqw,26cqh); margin: .1em 0; text-shadow: .04em .04em var(--paper); animation: lift-in .64s .24s var(--ease) both }
 .ending a { font-size: 4cqmin; font-weight: bold; animation: arrive .55s .68s var(--ease) both; text-decoration: underline }
 @container (aspect-ratio <= 1/1) {
-  .feature .caption { width: 86%; left: 7%; top: 75%; translate: 0 -50%; --tilt: -3deg }
+  .feature .caption { width: 84%; left: 8%; top: 75%; translate: 0 -50%; --tilt: -3deg }
   .caption h2 { font-size: min(17cqw,12cqh) }
   .caption strong { font-size: min(20cqw,13cqh) }
   .credit { font-size: min(3.9cqw,2.6cqh) }
@@ -447,7 +432,7 @@ dialog button:hover { color: var(--orange) }
 }
 
 /* Keep one clear frame per composition with reduced motion. */
-.still .opening :is(.echo, img), .still .wipe { display: none }
+.still .opening :is(.echo, img) { display: none }
 .still .ticker .track { width: 100% }
 .still .track > div { flex-wrap: wrap; height: auto; min-height: var(--band); padding: 10px; gap: 12px }
 .still .track > div+div, .still .track svg { display: none }

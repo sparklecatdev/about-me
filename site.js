@@ -22,6 +22,11 @@ function link(element, url) {
 function setMotion(off) {
   document.body.classList.toggle("still", off);
   if (off) {
+    $(".cat").classList.remove("launch");
+    for (const effect of $(".cover").getAnimations({subtree:true})) {
+      if (!effect.animationName) effect.cancel();
+    }
+    document.querySelectorAll(".spark").forEach(el => el.remove());
     for (const card of cards) card.draw(1.42, true);
     $(".sun").style.scale = 1;
   }
@@ -61,7 +66,7 @@ for (let i = 0; i < 2; i++) {
   for (const skill of skills) {
     const item = document.createElement("span");
     item.textContent = skill;
-    item.insertAdjacentHTML("beforeend", '<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#burst"/></svg>');
+    item.insertAdjacentHTML("beforeend", '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-48 38L-15-38H8L-25 38ZM-8 38L25-38H48L15 38Z"/></svg>');
     strip.append(item);
   }
   $(".track").append(strip);
@@ -196,18 +201,35 @@ function ripple() {
   });
 }
 
-$("#remix").onclick = () => {
-  const swap = () => cover.dataset.mix = ((Number(cover.dataset.mix) || 0) + 1) % 3;
-  const rect = $(".space").getBoundingClientRect();
-  if (!still() && document.startViewTransition) {
-    document.documentElement.style.setProperty("--center", (rect.left + rect.width/2) + "px " + (rect.top + rect.height/2) + "px");
-    document.startViewTransition(swap);
-  } else swap();
+function kickflip() {
+  const cat = $(".cat");
+  cat.classList.add("launch");
+  cat.onanimationend = e => {
+    if (e.animationName === "trail") cat.classList.remove("launch");
+  };
+  const timing = {duration: 750, easing: "cubic-bezier(.45,0,.32,1)"};
+  cat.querySelector(".jump").animate([
+    {}, {translate:"0 18px",scale:"1 .94",offset:.12},
+    {translate:"0 -57px",rotate:"-9deg",offset:.46}, {translate:"0 12px",scale:"1 .96",offset:.86}, {}
+  ],timing);
+  cat.querySelector(".deck").animate([
+    {transform:"rotate(-12deg)"}, {transform:"rotate(-28deg) translateY(-15px)",offset:.19},
+    {transform:"rotate(13deg) translateY(-44px) scaleY(-1)",offset:.51},
+    {transform:"rotate(-12deg) scaleY(1)",offset:.88}, {transform:"rotate(-12deg)"}
+  ],timing);
+  cat.animate([
+    {translate:"0"}, {translate:"3% 0",offset:.12},
+    {translate:"-5% 0",offset:.52}, {translate:"0"}
+  ],timing);
+  ripple();
+}
+
+$(".cat").onclick = $("#remix").onclick = () => {
+  cover.dataset.mix = ((Number(cover.dataset.mix) || 0) + 1) % 3;
   music.scratch();
   if (still()) return;
-  ripple();
-  $(".cat").animate([{scale: ".72", rotate: "-30deg"}, {scale: "1.09", rotate: "6deg"}, {scale: "1", rotate: "0deg"}],
-    {duration: 640, easing: "cubic-bezier(.2,.7,.22,1)"});
+  kickflip();
+  const rect = $(".space").getBoundingClientRect();
   for (let i = 0; i < 36; i++) {
     spark(rect.left + rect.width / 2, rect.top + scrollY + rect.height / 2,
       rect.width * (.36 + Math.random() * .45), 14 + Math.random() * 36, i * Math.PI / 18);
@@ -242,11 +264,11 @@ function galleryFrame(ms) {
   const time = music.time(false) ?? ms / 1000;
   if (cover.classList.contains("visible")) {
     drawMeter();
-    const pulse = time * 2;
+    const pulse = time / beatLength;
     sun.style.scale = 1 + .06 * Math.exp(-6 * (pulse % 1));
     if (Math.floor(pulse) !== beat) {
       beat = Math.floor(pulse);
-      if (beat % 16 === 8) ripple();
+      if (beat % 16 === 8) kickflip();
     }
   }
   for (const card of cards) {
